@@ -85,7 +85,7 @@ BINS=""
 for C in $CPUS; do
   echo "Building for $C..."
   rm -f src/ochenta
-  if ! "$LAZ" --ws=cocoa --os=darwin --cpu="$C" src/ochenta.lpi > "$WORK/lazbuild-$C.log" 2>&1; then
+  if ! "$LAZ" src/ochenta.lpi > "$WORK/lazbuild-$C.log" 2>&1; then
     tail -30 "$WORK/lazbuild-$C.log" >&2
     echo "lazbuild failed for $C" >&2
     exit 1
@@ -118,37 +118,14 @@ for F in QUANTIKA.ROM QUANTIKA_SUB.ROM QUANTIKA_DISK.ROM; do
   [ -f "$APP/Resources/roms/msx/$F" ] || echo "Warning: roms/msx/$F is missing: the MSX2 won't start" >&2
 done
 
-# The icon: the biggest picture of src/ochenta.ico, in every size macOS wants
-ICONSET="$WORK/ochenta.iconset"
-mkdir -p "$ICONSET"
-if command -v python3 >/dev/null; then
-  python3 - src/ochenta.ico "$WORK/icon.png" <<'EOF'
-import struct, sys
-data = open(sys.argv[1], 'rb').read()
-count = struct.unpack_from('<H', data, 4)[0]
-best = None
-for i in range(count):
-    w, h, _, _, _, _, size, offset = struct.unpack_from('<BBBBHHII', data, 6 + i * 16)
-    w = w or 256
-    if best is None or w > best[0]:
-        best = (w, size, offset)
-open(sys.argv[2], 'wb').write(data[best[2]:best[2] + best[1]])
-EOF
-fi
-# (an entry that is a bitmap, not a PNG, or no python3: sips converts the .ico)
-if ! [ -s "$WORK/icon.png" ] || ! sips -g pixelWidth "$WORK/icon.png" >/dev/null 2>&1; then
-  sips -s format png src/ochenta.ico --out "$WORK/icon.png" >/dev/null
-fi
-for S in 16 32 128 256 512; do
-  sips -z $S $S "$WORK/icon.png" --out "$ICONSET/icon_${S}x${S}.png" >/dev/null
-  D=$((S * 2))
-  sips -z $D $D "$WORK/icon.png" --out "$ICONSET/icon_${S}x${S}@2x.png" >/dev/null
-done
+
+# The icon: use the native macOS ICNS file
 ICON_KEY=""
-if iconutil -c icns "$ICONSET" -o "$APP/Resources/ochenta.icns" 2>/dev/null; then
+if [ -f src/ochenta.icns ]; then
+  cp src/ochenta.icns "$APP/Resources/ochenta.icns"
   ICON_KEY="<key>CFBundleIconFile</key><string>ochenta</string>"
 else
-  echo "Warning: the icon could not be made: the app has the default one" >&2
+  echo "Warning: src/ochenta.icns not found: using default icon" >&2
 fi
 
 # SDL2 for the sound, inside the app
@@ -198,7 +175,7 @@ cat > "$APP/Info.plist" <<EOF
   <key>LSApplicationCategoryType</key><string>public.app-category.games</string>
   <key>LSMinimumSystemVersion</key><string>10.13</string>
   <key>NSHighResolutionCapable</key><true/>
-  <key>NSPrincipalClass</key><string>NSApplication</string>
+  <key>NSPrincipalClass</key><string>TCocoaApplication</string>
   <key>NSHumanReadableCopyright</key><string>See LICENSE</string>
 </dict>
 </plist>
