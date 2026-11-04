@@ -707,7 +707,7 @@ begin
   FC64TapeNoDrive.Hint := _('Some tape games (Ghostbusters, Green Beret...) refuse to load with a disk drive on the serial bus. ' +
     'Opening a tape disconnects the drives; inserting a disk connects drive 8 again');
   AddNote(Page, _('The C64 uses the original ROMs (Kernal.rom, Basic.rom, Char.rom and, for the disk drives, VC1541.rom), ' +
-    'which are not distributed: put them in the roms/c64 folder. Their names can be changed in Common > ROMs.'), 326);
+    'in the roms/c64 folder. Their names can be changed in Common > ROMs.'), 326);
   FShownRomModel := -1;
 end;
 

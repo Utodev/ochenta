@@ -11,12 +11,12 @@
 #                     /opt/homebrew or /usr/local; none = the app uses the one installed, if any)
 #   --sign IDENTITY   code signing identity (default: - , an ad hoc signature, enough to run it
 #                     on this Mac; a "Developer ID Application: ..." one for others)
-#   --dmg             also makes build/macos/ochenta-VERSION-macos.dmg
+#   --dmg             also makes build/macos/ochenta-VERSION-macos.dmg (with package-macos.sh)
 #   --out DIR         where ochenta.app goes (default: build/macos)
 #   -h, --help        this text
 #
 # The app has ochenta in Contents/MacOS and everything that comes with it in Contents/Resources:
-# roms (without the original MSX and Commodore 64 ROMs, which are never distributed), esxdos, zxuno,
+# roms (with the Commodore 64's, without the original MSX ROMs, which are never distributed), esxdos, zxuno,
 # README.md, LICENSE and the icon; SDL2 in Contents/Frameworks. ochenta keeps its settings, the ZX
 # Spectrum Next distribution (specnext) and the user's own ROMs (roms/c64, roms/msx) in
 # ~/Library/Application Support/ochenta (or uses an ochenta.ini next to ochenta.app if there is one).
@@ -110,12 +110,15 @@ chmod 755 "$APP/MacOS/ochenta"
 cp -R roms esxdos zxuno "$APP/Resources/"
 cp README.md LICENSE "$APP/Resources/"
 # The ROMs that are never distributed: the user's (in ~/Library/Application Support/ochenta/roms)
-for F in msx/MSX2.rom msx/MSX2EXT.rom msx/PHILIPSDISK.rom c64/Kernal.rom c64/Basic.rom c64/Char.rom c64/VC1541.rom; do
+for F in msx/MSX2.rom msx/MSX2EXT.rom msx/PHILIPSDISK.rom; do
   rm -f "$APP/Resources/roms/$F"
 done
 find "$APP/Resources" -name '.DS_Store' -delete
 for F in QUANTIKA.ROM QUANTIKA_SUB.ROM QUANTIKA_DISK.ROM; do
   [ -f "$APP/Resources/roms/msx/$F" ] || echo "Warning: roms/msx/$F is missing: the MSX2 won't start" >&2
+done
+for F in Kernal.rom Basic.rom Char.rom VC1541.rom; do
+  [ -f "$APP/Resources/roms/c64/$F" ] || echo "Warning: roms/c64/$F is missing: the C64 won't start (or has no drive)" >&2
 done
 
 
@@ -196,13 +199,5 @@ codesign --verify --strict "$APPDIR" || { echo "The app's signature does not ver
 echo "Built $APPDIR ($CPU, release $VERSION)"
 
 if [ "$DMG" = 1 ]; then
-  DMGFILE="$OUT/ochenta-$VERSION-macos.dmg"
-  STAGE="$WORK/dmg"
-  mkdir -p "$STAGE"
-  cp -R "$APPDIR" "$STAGE/"
-  ln -s /Applications "$STAGE/Applications"
-  rm -f "$DMGFILE"
-  hdiutil create -volname "ochenta" -srcfolder "$STAGE" -ov -format UDZO "$DMGFILE" >/dev/null
-  [ "$SIGN" = "-" ] || codesign --force --sign "$SIGN" "$DMGFILE"
-  echo "Built $DMGFILE"
+  sh ./package-macos.sh --app "$APPDIR" --out "$OUT" --sign "$SIGN"
 fi

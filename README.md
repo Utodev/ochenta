@@ -1139,9 +1139,9 @@ instruction's last cycle (so it sees the serial bus as it is then, and the compu
 that the computer lets go is seen high by the drive about a microsecond later (it rises through the pull-up resistors and the cable). The fast loaders
 that send their bits on a timer, with no handshake (those of many cracks), are tuned to both, and get their bytes right.
 
-**ROMs.** They are the originals, which are not distributed: put `Kernal.rom` (8K), `Basic.rom` (8K), `Char.rom` (4K, the character generator) and, for the disk drives,
-`VC1541.rom` (16K, the 1541's DOS) in the `roms/c64` folder (with the macOS ochenta.app, in `~/Library/Application Support/ochenta/roms/c64`:
-a ROM file missing from the app's own ROM folder is looked for in `~/Library/Application Support/ochenta/roms`). Their names can be changed in Settings > Common > ROMs (choose the Commodore 64 there). Without the
+**ROMs.** They are the originals, in the `roms/c64` folder: `Kernal.rom` (8K), `Basic.rom` (8K), `Char.rom` (4K, the character generator) and, for the disk drives,
+`VC1541.rom` (16K, the 1541's DOS) (with the macOS ochenta.app, a ROM file missing from the app's own ROM folder is looked for in
+`~/Library/Application Support/ochenta/roms`). Their names can be changed in Settings > Common > ROMs (choose the Commodore 64 there). Without the
 first three the machine does not start (ochenta says which are missing and stays as it was); without `VC1541.rom` it starts with no disk drive.
 
 **The picture** is the 320x200 screen with a border of 16 pixels at each side and 44 lines above and below (352x288; the real border is wider), every pixel
@@ -2248,7 +2248,7 @@ right speed.
 
 **macOS:** run `sh build-macos.sh` (or `./build.sh`, which calls it) on a Mac with Lazarus. It makes a
 complete `build/macos/ochenta.app`: the program in `Contents/MacOS`; `roms` (without the original MSX
-and Commodore 64 ROMs), `esxdos`, `zxuno`, `README.md`, `LICENSE` and the icon in `Contents/Resources`; and
+ROMs), `esxdos`, `zxuno`, `README.md`, `LICENSE` and the icon in `Contents/Resources`; and
 SDL2 for the sound in `Contents/Frameworks`, copied from Homebrew's (`brew install sdl2`). The app is
 signed (ad hoc unless another identity is given). Options:
 
@@ -2258,14 +2258,23 @@ signed (ad hoc unless another identity is given). Options:
 | `--cpu CPU` | `aarch64` (Apple Silicon), `x86_64` (Intel) or `universal` (both in one program); default: the Mac's own |
 | `--sdl PATH` | the SDL2 library (`libSDL2-2.0.0.dylib`) to put in the app; `--sdl none` puts none (the app uses an installed one, if any) |
 | `--sign IDENTITY` | the code signing identity (default `-`, ad hoc; a "Developer ID Application" one to give the app to others) |
-| `--dmg` | also makes `ochenta-VERSION-macos.dmg`, a disk image with the app and a link to Applications |
+| `--dmg` | also makes `build/macos/ochenta-VERSION-macos.dmg` with `package-macos.sh` (see below) |
 | `--out DIR` | where the app goes (default `build/macos`) |
 
 For example `sh build-macos.sh --lazbuild /Applications/Lazarus/lazbuild --cpu universal --dmg`. The app
-writes nothing inside itself: its settings, the ZX Spectrum Next's distribution (`specnext`) and the ROMs
-that are not distributed (`roms/c64`, `roms/msx`) go in `~/Library/Application Support/ochenta`, whose folders it makes
+writes nothing inside itself: its settings, the ZX Spectrum Next's distribution (`specnext`) and the user's own
+ROMs (`roms/c64`, `roms/msx`: the original MSX ones, which are not distributed) go in `~/Library/Application Support/ochenta`, whose folders it makes
 the first time it runs. With `LAZARUS_DIR` set, `./build.sh` compiles with `fpc` alone and makes a plainer
 `build/macos/ochenta.app` (no icon, SDL2 or signature).
+
+To distribute it, `sh package-macos.sh` (on the Mac, after `build-macos.sh`) makes
+`build/packages/ochenta-VERSION-macos.dmg`: a disk image that opens in a Finder window with `ochenta.app`, a
+link to the Applications folder and, behind them, an arrow telling to drag the app onto it
+(`src/dmg-background.png` and its Retina `@2x`, drawn by `tools/make-dmg-background.py`). Finder lays that
+window out, so the first time macOS may ask to let the terminal control Finder (System Settings > Privacy &
+Security > Automation); without it the image is made without the layout. Options: `--app PATH` (the app,
+default `build/macos/ochenta.app`), `--out DIR` (default `build/packages`) and `--sign IDENTITY` (signs the
+`.dmg` with a "Developer ID Application" identity; unsigned by default).
 
 ## Tests
 
@@ -2295,7 +2304,7 @@ screen text. See the comment at the top of the file for its arguments.
 
 ## ROMs
 
-The MSX BIOS is not distributed: it goes in `roms/msx/` (see [MSX](#msx)), which git ignores. Nor are the Commodore 64's ROMs (`Kernal.rom`, `Basic.rom`, `Char.rom` and the 1541's `VC1541.rom`): they go in `roms/c64/` (see [Commodore 64](#commodore-64)), which git ignores too.
+The MSX BIOS is not distributed: it goes in `roms/msx/` (see [MSX](#msx)), which git ignores. The Commodore 64's ROMs (`Kernal.rom`, `Basic.rom`, `Char.rom` and the 1541's `VC1541.rom`) are in `roms/c64/` (see [Commodore 64](#commodore-64)).
 
 The SAM Coupé's ROM (`samcoupe.rom`, version 3.0) and the SAMDOS 2 disk (`SAMDOS2.dsk`) are in `roms/`, (c) MGT (the games and disks used to try the machine are not distributed). Another ROM can be named
 in Settings > Common > ROMs. The SAM Coupé emulation was written from its Technical Manual and checked against its behaviour; no code of SimCoupe (GPL v2) or of any other emulator is used.

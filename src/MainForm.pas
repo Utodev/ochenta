@@ -4544,13 +4544,21 @@ end;
 { The note the first time the MSX starts: what it emulates and the ROMs it uses (msx_notice turns it on again) }
 procedure TMainWindow.MsxNotice;
 var
-  NOTE: string;
+  NOTE, WHERE: string;
 begin
+  WHERE := _('If you want to use the official ROMs, you will need MSX2.ROM, MSX2EXT.ROM and PHILIPSDISK.rom files. ' +
+    'Place them in the roms/msx folder, then go to Settings > Common > ROMs, select MSX2 and choose them.');
+  {$IFDEF DARWIN}
+  // The macOS app: the user's own ROMs go in ~/Library/Application Support/ochenta/roms (the app is not changed)
+  if Pos('.app/Contents/MacOS/', ParamStr(0)) > 0 then
+    WHERE := _('If you want to use the official ROMs, you will need MSX2.ROM, MSX2EXT.ROM and PHILIPSDISK.rom files. ' +
+      'Place them in the ~/Library/Application Support/ochenta/roms/msx folder, then go to Settings > Common > ROMs, ' +
+      'select MSX2 and choose them.');
+  {$ENDIF}
   NOTE := _('This emulator emulates an MSX2 and uses unofficial QUANTIKA ROMs. Quantika ROM are compatible with original ' +
     'ones to some extent, but some games may not work. Enabling MSX1 compatibility mode (Options menu) ' +
     'may help, especially with games from the early days of the MSX.') + LineEnding + LineEnding +
-    _('If you want to use the official ROMs, you will need MSX2.ROM, MSX2EXT.ROM and PHILIPSDISK.rom files. ' +
-    'Place them in the roms/msx folder, then go to Settings > Common > ROMs, select MSX2 and choose them.') + LineEnding + LineEnding +
+    WHERE + LineEnding + LineEnding +
     _('Searching for PHILIPSDISK.rom will probably lead you to the other two files as well.');
   if not Settings.MsxNotice or not IsMSXModel(FEmu.Spec.Model) then Exit;
   Settings.MsxNoticeShown;

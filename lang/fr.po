@@ -27,11 +27,11 @@ msgstr "Ce n'est pas une image de cassette C64 (.tap)"
 msgid "The C64 ROMs are missing from %s:%s"
 msgstr "Les ROM du C64 manquent dans %s :%s"
 
-#: C64.pas:1293
+#: C64.pas:1294
 msgid "Not a C64 tape container (.t64)"
 msgstr "Ce n'est pas un conteneur de cassette C64 (.t64)"
 
-#: C64.pas:1315
+#: C64.pas:1316
 msgid "The .t64 file has no programs"
 msgstr "Le fichier .t64 ne contient aucun programme"
 
@@ -99,7 +99,7 @@ msgstr "Pas de disquette dans ce lecteur"
 msgid "%s - %d files"
 msgstr "%s - %d fichiers"
 
-#: C64Browser.pas:425 MainC64.inc:442 MainForm.pas:1673
+#: C64Browser.pas:425 MainC64.inc:442 MainForm.pas:1691
 msgid "No tape"
 msgstr "Pas de cassette"
 
@@ -215,7 +215,7 @@ msgstr "La cartouche a été modifiée et n'a pas été enregistrée."
 msgid "Could not save "
 msgstr "Impossible d'enregistrer "
 
-#: CartBrowser.pas:810 MainForm.pas:431 MainForm.pas:2187
+#: CartBrowser.pas:810 MainForm.pas:431 MainForm.pas:2205
 msgid "MSX cartridges (*.rom)"
 msgstr "Cartouches MSX (*.rom)"
 
@@ -575,7 +575,7 @@ msgstr "Pareil pour les %d autres fichiers (avec leurs propres noms)"
 msgid "Import"
 msgstr "Importer"
 
-#: DiskBrowser.pas:1188 MainForm.pas:4046 SettingsForm.pas:284
+#: DiskBrowser.pas:1188 MainForm.pas:4064 SettingsForm.pas:284
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -727,7 +727,7 @@ msgstr "la taille de la carte doit être de 16 à 2048 Mo"
 msgid "ZX Spectrum keyboard"
 msgstr "Clavier du ZX Spectrum"
 
-#: Logo.pas:126 MainForm.pas:4040 NextNotice.pas:78
+#: Logo.pas:126 MainForm.pas:4058 NextNotice.pas:78
 msgid "OK"
 msgstr "OK"
 
@@ -735,7 +735,7 @@ msgstr "OK"
 msgid "The disk drive needs the 1541 ROM (VC1541.rom, in the roms/c64 folder)."
 msgstr "Le lecteur de disque a besoin de la ROM du 1541 (VC1541.rom, dans le dossier roms/c64)."
 
-#: MainC64.inc:260 MainC64.inc:292 MainForm.pas:2724
+#: MainC64.inc:260 MainC64.inc:292 MainForm.pas:2742
 msgid "Could not open "
 msgstr "Impossible d'ouvrir "
 
@@ -743,7 +743,7 @@ msgstr "Impossible d'ouvrir "
 msgid "Commodore 64 disk images (*.d64)"
 msgstr "Images de disque Commodore 64 (*.d64)"
 
-#: MainForm.pas:421 MainForm.pas:431 MainForm.pas:3744
+#: MainForm.pas:421 MainForm.pas:431 MainForm.pas:3762
 msgid "Disk images (*.dsk;*.mgt;*.sad)"
 msgstr "Images de disque (*.dsk;*.mgt;*.sad)"
 
@@ -995,7 +995,7 @@ msgstr "Lecteur &B : connecté"
 msgid "&Cartridge"
 msgstr "&Cartouche"
 
-#: MainForm.pas:820 MainForm.pas:1699
+#: MainForm.pas:820 MainForm.pas:1717
 msgid "Cartridge &browser..."
 msgstr "&Navigateur de cartouches..."
 
@@ -1023,7 +1023,7 @@ msgstr "Détection &automatique"
 msgid "&SD"
 msgstr "&SD"
 
-#: MainForm.pas:839 MainForm.pas:1705
+#: MainForm.pas:839 MainForm.pas:1723
 msgid "SD card &browser..."
 msgstr "&Navigateur de carte SD..."
 
@@ -1223,7 +1223,7 @@ msgstr "Arrêter la cassette (Ctrl+F8)"
 msgid "Record onto the tape (REC)"
 msgstr "Enregistrer sur la cassette (REC)"
 
-#: MainForm.pas:1013 MainForm.pas:1704
+#: MainForm.pas:1013 MainForm.pas:1722
 msgid "SD card browser (DivMMC)"
 msgstr "Navigateur de carte SD (DivMMC)"
 
@@ -1271,379 +1271,383 @@ msgstr "Les ROM standard de ce modèle sont utilisées."
 msgid "Machine: %s (click to change)"
 msgstr "Machine : %s (cliquez pour changer)"
 
-#: MainForm.pas:1671
+#: MainForm.pas:1689
 msgid "Recording (%d blocks)"
 msgstr "Enregistrement (%d blocs)"
 
-#: MainForm.pas:1676
+#: MainForm.pas:1694
 msgid "Tape %d/%d"
 msgstr "Cassette %d/%d"
 
-#: MainForm.pas:1698
+#: MainForm.pas:1716
 msgid "Cartridge browser (CR)"
 msgstr "Navigateur de cartouches (CR)"
 
-#: MainForm.pas:1718 MainForm.pas:3062 MainForm.pas:3108
+#: MainForm.pas:1736 MainForm.pas:3080 MainForm.pas:3126
 msgid "ZX Spectrum Next"
 msgstr "ZX Spectrum Next"
 
-#: MainForm.pas:1718
+#: MainForm.pas:1736
 msgid "The Next's firmware tried to start another machine's core (an extra core, slots 8-31). ochenta emulates only the ZX Spectrum Next core, so the Next starts again instead."
 msgstr "Le firmware du Next a tenté de démarrer le cœur d'une autre machine (un cœur supplémentaire, slots 8-31). ochenta n'émule que le cœur du ZX Spectrum Next, le Next redémarre donc."
 
-#: MainForm.pas:1723
+#: MainForm.pas:1741
 msgid "Paused"
 msgstr "En pause"
 
-#: MainForm.pas:1725
+#: MainForm.pas:1743
 msgid "%d fps"
 msgstr "%d fps"
 
-#: MainForm.pas:2151
+#: MainForm.pas:2169
 msgid "That does not look like an MSX cartridge: its size is %d bytes."
 msgstr "Cela ne ressemble pas à une cartouche MSX : sa taille est de %d octets."
 
-#: MainForm.pas:2177
+#: MainForm.pas:2195
 msgid "Could not insert "
 msgstr "Impossible d'insérer "
 
-#: MainForm.pas:2661
+#: MainForm.pas:2679
 msgid "ZX-Uno: "
 msgstr "ZX-Uno : "
 
-#: MainForm.pas:2725
+#: MainForm.pas:2743
 msgid "A .tap file is a ZX Spectrum tape; the MSX uses .cas tapes."
 msgstr "Un fichier .tap est une cassette ZX Spectrum ; le MSX utilise des cassettes .cas."
 
-#: MainForm.pas:2731
+#: MainForm.pas:2749
 msgid "A .tap file is a ZX Spectrum tape; the Amstrad CPC uses .cdt (or .tzx) tapes."
 msgstr "Un fichier .tap est une cassette ZX Spectrum ; l'Amstrad CPC utilise des cassettes .cdt (ou .tzx)."
 
-#: MainForm.pas:2763
+#: MainForm.pas:2781
 msgid "%s has %d block(s) of the ZX Spectrum's standard tape speed, which an Amstrad CPC can't load. The tape is inserted anyway; its other blocks play as they are."
 msgstr "%s contient %d bloc(s) à la vitesse standard de cassette du ZX Spectrum, qu'un Amstrad CPC ne peut pas charger. La cassette est insérée quand même ; ses autres blocs sont lus tels quels."
 
-#: MainForm.pas:2799
+#: MainForm.pas:2817
 msgid "Unsupported file type: "
 msgstr "Type de fichier non pris en charge : "
 
-#: MainForm.pas:2824
+#: MainForm.pas:2842
 msgid "Amstrad CPC tape"
 msgstr "Cassette Amstrad CPC"
 
-#: MainForm.pas:2846
+#: MainForm.pas:2864
 msgid "Tape images (*.cdt;*.tzx)"
 msgstr "Images de cassette (*.cdt;*.tzx)"
 
-#: MainForm.pas:2848
+#: MainForm.pas:2866
 msgid "MSX tape images (*.cas;*.tsx;*.tzx)"
 msgstr "Images de cassette MSX (*.cas;*.tsx;*.tzx)"
 
-#: MainForm.pas:2850
+#: MainForm.pas:2868
 msgid "Commodore 64 tapes (*.tap;*.t64)"
 msgstr "Images de cassette Commodore 64 (*.tap;*.t64)"
 
-#: MainForm.pas:2852
+#: MainForm.pas:2870
 msgid "Tape images (*.tap;*.tzx)"
 msgstr "Images de cassette (*.tap;*.tzx)"
 
-#: MainForm.pas:2874
+#: MainForm.pas:2892
 msgid "Insert a tape"
 msgstr "Insérer une cassette"
 
-#: MainForm.pas:2910
+#: MainForm.pas:2928
 msgid "Save snapshot"
 msgstr "Enregistrer un snapshot"
 
-#: MainForm.pas:2910
+#: MainForm.pas:2928
 msgid "Snapshots are not available for the Commodore 64."
 msgstr "Les snapshots ne sont pas disponibles pour le Commodore 64."
 
-#: MainForm.pas:2920
+#: MainForm.pas:2938
 msgid "CPC snapshot (*.sna)"
 msgstr "Snapshot CPC (*.sna)"
 
-#: MainForm.pas:2920 MainForm.pas:2925 MainForm.pas:2930
+#: MainForm.pas:2938 MainForm.pas:2943 MainForm.pas:2948
 msgid "ochenta snapshot (*.e80)"
 msgstr "Snapshot ochenta (*.e80)"
 
-#: MainForm.pas:2930
+#: MainForm.pas:2948
 msgid "Z80 snapshot (*.z80)"
 msgstr "Snapshot Z80 (*.z80)"
 
-#: MainForm.pas:2930
+#: MainForm.pas:2948
 msgid "SNA snapshot (*.sna)"
 msgstr "Snapshot SNA (*.sna)"
 
-#: MainForm.pas:2995
+#: MainForm.pas:3013
 msgid "ZX Spectrum Next SD card"
 msgstr "Carte SD du ZX Spectrum Next"
 
-#: MainForm.pas:2995
+#: MainForm.pas:3013
 msgid "A new card for the ZX Spectrum Next, with its distribution (%d MB) and room for your files."
 msgstr "Une nouvelle carte pour le ZX Spectrum Next, avec sa distribution (%d Mo) et de la place pour vos fichiers."
 
-#: MainForm.pas:3008
+#: MainForm.pas:3026
 msgid "Making the ZX Spectrum Next SD card..."
 msgstr "Création de la carte SD du ZX Spectrum Next..."
 
-#: MainForm.pas:3019
+#: MainForm.pas:3037
 msgid "Could not make the ZX Spectrum Next SD card: "
 msgstr "Impossible de créer la carte SD du ZX Spectrum Next : "
 
-#: MainForm.pas:3062
+#: MainForm.pas:3080
 msgid "There is a new ZX Spectrum Next distribution (%s). Make a new SD card from it?"
 msgstr "Il y a une nouvelle distribution du ZX Spectrum Next (%s). Créer une nouvelle carte SD avec elle ?"
 
-#: MainForm.pas:3063
+#: MainForm.pas:3081
 msgid "The current card is kept as %s."
 msgstr "La carte actuelle est conservée sous le nom %s."
 
-#: MainForm.pas:3068
+#: MainForm.pas:3086
 msgid "Could not rename "
 msgstr "Impossible de renommer "
 
-#: MainForm.pas:3088
+#: MainForm.pas:3106
 msgid "Could not use the SD card "
 msgstr "Impossible d'utiliser la carte SD "
 
-#: MainForm.pas:3108
+#: MainForm.pas:3126
 msgid "These files on the Next's SD card were empty (an older version of ochenta didn't save what NextZXOS and the firmware wrote) and have been mended from the distribution:"
 msgstr "Ces fichiers de la carte SD du Next étaient vides (une ancienne version d'ochenta n'enregistrait pas ce que NextZXOS et le firmware écrivaient) et ont été réparés à partir de la distribution :"
 
-#: MainForm.pas:3123 MainForm.pas:4213
+#: MainForm.pas:3141 MainForm.pas:4231
 msgid "Could not save the Next's SD card: "
 msgstr "Impossible d'enregistrer la carte SD du Next : "
 
-#: MainForm.pas:3199 SettingsForm.pas:530
+#: MainForm.pas:3217 SettingsForm.pas:530
 msgid "DivMMC"
 msgstr "DivMMC"
 
-#: MainForm.pas:3199
+#: MainForm.pas:3217
 msgid "This is a standard ZX Spectrum. Do you want to switch off the DivMMC interface?"
 msgstr "Ceci est un ZX Spectrum standard. Voulez-vous désactiver l'interface DivMMC ?"
 
-#: MainForm.pas:3242
+#: MainForm.pas:3260
 msgid "Installing the ZX Spectrum Next distribution... %d%%"
 msgstr "Installation de la distribution du ZX Spectrum Next... %d%%"
 
-#: MainForm.pas:3263
+#: MainForm.pas:3281
 msgid "The ZX Spectrum Next distribution downloaded"
 msgstr "La distribution du ZX Spectrum Next téléchargée"
 
-#: MainForm.pas:3264
+#: MainForm.pas:3282
 msgid "Zip files (*.zip)"
 msgstr "Fichiers zip (*.zip)"
 
-#: MainForm.pas:3285
+#: MainForm.pas:3303
 msgid "Distribution installed."
 msgstr "Distribution installée."
 
-#: MainForm.pas:3286
+#: MainForm.pas:3304
 msgid "Do you want to start the ZX Spectrum Next emulation?"
 msgstr "Voulez-vous lancer l'émulation du ZX Spectrum Next ?"
 
-#: MainForm.pas:3297
+#: MainForm.pas:3315
 msgid "Invalid distribution."
 msgstr "Distribution non valide."
 
-#: MainForm.pas:3303
+#: MainForm.pas:3321
 msgid "The distribution could not be installed: "
 msgstr "La distribution n'a pas pu être installée : "
 
-#: MainForm.pas:3304
+#: MainForm.pas:3322
 msgid "Nothing was installed."
 msgstr "Rien n'a été installé."
 
-#: MainForm.pas:3324
+#: MainForm.pas:3342
 msgid "New SD card with the ZX Spectrum Next distribution"
 msgstr "Nouvelle carte SD avec la distribution du ZX Spectrum Next"
 
-#: MainForm.pas:3327 MainForm.pas:4088 MainForm.pas:4152
+#: MainForm.pas:3345 MainForm.pas:4106 MainForm.pas:4170
 msgid "SD card images (*.img)"
 msgstr "Images de carte SD (*.img)"
 
-#: MainForm.pas:3673
+#: MainForm.pas:3691
 msgid "Disk %s: has been modified. Save changes?"
 msgstr "Le disque %s : a été modifié. Enregistrer les modifications ?"
 
-#: MainForm.pas:3802 MainForm.pas:4459
+#: MainForm.pas:3820 MainForm.pas:4477
 msgid "The disk is inserted, but this computer has no disk drive."
 msgstr "Le disque est inséré, mais cet ordinateur n'a pas de lecteur de disquette."
 
-#: MainForm.pas:3981
+#: MainForm.pas:3999
 msgid "SD card images (*.img;*.mmc;*.hdf;*.bin)"
 msgstr "Images de carte SD (*.img;*.mmc;*.hdf;*.bin)"
 
-#: MainForm.pas:4020
+#: MainForm.pas:4038
 msgid "Size (FAT16):"
 msgstr "Taille (FAT16) :"
 
-#: MainForm.pas:4029
+#: MainForm.pas:4047
 msgid "%d MB"
 msgstr "%d Mo"
 
-#: MainForm.pas:4062
+#: MainForm.pas:4080
 msgid "New SD card with ESXDOS"
 msgstr "Nouvelle carte SD avec ESXDOS"
 
-#: MainForm.pas:4062
+#: MainForm.pas:4080
 msgid "The card gets the ESXDOS SYS, BIN and TMP folders."
 msgstr "La carte reçoit les dossiers ESXDOS SYS, BIN et TMP."
 
-#: MainForm.pas:4065
+#: MainForm.pas:4083
 msgid "New SD card"
 msgstr "Nouvelle carte SD"
 
-#: MainForm.pas:4065
+#: MainForm.pas:4083
 msgid "An empty card with one FAT16 partition."
 msgstr "Une carte vide avec une partition FAT16."
 
-#: MainForm.pas:4082 MainForm.pas:4317
+#: MainForm.pas:4100 MainForm.pas:4335
 msgid "The esxdos folder (with SYS and BIN) was not found next to ochenta."
 msgstr "Le dossier esxdos (avec SYS et BIN) est introuvable à côté d'ochenta."
 
-#: MainForm.pas:4134
+#: MainForm.pas:4152
 msgid "Could not create the SD card: "
 msgstr "Impossible de créer la carte SD : "
 
-#: MainForm.pas:4172 MainForm.pas:4232 MainForm.pas:4249
+#: MainForm.pas:4190 MainForm.pas:4250 MainForm.pas:4267
 msgid "Could not save the SD card: "
 msgstr "Impossible d'enregistrer la carte SD : "
 
-#: MainForm.pas:4219
+#: MainForm.pas:4237
 msgid "The SD card made from the folder %s has been modified. Save it as an SD card image?"
 msgstr "La carte SD créée à partir du dossier %s a été modifiée. L'enregistrer comme image de carte SD ?"
 
-#: MainForm.pas:4225
+#: MainForm.pas:4243
 msgid "The SD card %s has been modified. Save the changes?"
 msgstr "La carte SD %s a été modifiée. Enregistrer les modifications ?"
 
-#: MainForm.pas:4243
+#: MainForm.pas:4261
 msgid "There is no SD card inserted."
 msgstr "Aucune carte SD n'est insérée."
 
-#: MainForm.pas:4268 MainForm.pas:4495
+#: MainForm.pas:4286 MainForm.pas:4513
 msgid "There is no disk in that drive."
 msgstr "Il n'y a pas de disque dans ce lecteur."
 
-#: MainForm.pas:4288
+#: MainForm.pas:4306
 msgid "Could not save the disk: "
 msgstr "Impossible d'enregistrer le disque : "
 
-#: MainForm.pas:4329
+#: MainForm.pas:4347
 msgid "The folder is too big for an SD card of up to 2 GB."
 msgstr "Le dossier est trop gros pour une carte SD de 2 Go au plus."
 
-#: MainForm.pas:4366
+#: MainForm.pas:4384
 msgid "Could not make the SD card from the folder: "
 msgstr "Impossible de créer la carte SD à partir du dossier : "
 
-#: MainForm.pas:4402
+#: MainForm.pas:4420
 msgid "Folder to use as the SD card"
 msgstr "Dossier à utiliser comme carte SD"
 
-#: MainForm.pas:4531
-msgid "This emulator emulates an MSX2 and uses unofficial QUANTIKA ROMs. Quantika ROM are compatible with original ones to some extent, but some games may not work. Enabling MSX1 compatibility mode (Options menu) may help, especially with games from the early days of the MSX."
-msgstr "Cet émulateur émule un MSX2 et utilise des ROM QUANTIKA non officielles. Les ROM Quantika sont compatibles avec les originales dans une certaine mesure, mais certains jeux peuvent ne pas fonctionner. Activer le mode de compatibilité MSX1 (menu Options) peut aider, surtout avec les jeux des débuts du MSX."
-
-#: MainForm.pas:4534
+#: MainForm.pas:4549
 msgid "If you want to use the official ROMs, you will need MSX2.ROM, MSX2EXT.ROM and PHILIPSDISK.rom files. Place them in the roms/msx folder, then go to Settings > Common > ROMs, select MSX2 and choose them."
 msgstr "Si vous voulez utiliser les ROM officielles, il vous faudra les fichiers MSX2.ROM, MSX2EXT.ROM et PHILIPSDISK.rom. Placez-les dans le dossier roms/msx, puis allez dans Paramètres > Commun > ROM, sélectionnez MSX2 et choisissez-les."
 
-#: MainForm.pas:4536
+#: MainForm.pas:4554
+msgid "If you want to use the official ROMs, you will need MSX2.ROM, MSX2EXT.ROM and PHILIPSDISK.rom files. Place them in the ~/Library/Application Support/ochenta/roms/msx folder, then go to Settings > Common > ROMs, select MSX2 and choose them."
+msgstr "Si vous voulez utiliser les ROM officielles, il vous faudra les fichiers MSX2.ROM, MSX2EXT.ROM et PHILIPSDISK.rom. Placez-les dans le dossier ~/Library/Application Support/ochenta/roms/msx, puis allez dans Paramètres > Commun > ROM, sélectionnez MSX2 et choisissez-les."
+
+#: MainForm.pas:4558
+msgid "This emulator emulates an MSX2 and uses unofficial QUANTIKA ROMs. Quantika ROM are compatible with original ones to some extent, but some games may not work. Enabling MSX1 compatibility mode (Options menu) may help, especially with games from the early days of the MSX."
+msgstr "Cet émulateur émule un MSX2 et utilise des ROM QUANTIKA non officielles. Les ROM Quantika sont compatibles avec les originales dans une certaine mesure, mais certains jeux peuvent ne pas fonctionner. Activer le mode de compatibilité MSX1 (menu Options) peut aider, surtout avec les jeux des débuts du MSX."
+
+#: MainForm.pas:4562
 msgid "Searching for PHILIPSDISK.rom will probably lead you to the other two files as well."
 msgstr "En cherchant PHILIPSDISK.rom, vous trouverez probablement aussi les deux autres fichiers."
 
-#: MainForm.pas:4540
+#: MainForm.pas:4566
 msgid "MSX 2"
 msgstr "MSX 2"
 
-#: MainForm.pas:4670 SettingsForm.pas:625
+#: MainForm.pas:4696 SettingsForm.pas:625
 msgid "Mouse"
 msgstr "Souris"
 
-#: MainForm.pas:4670
+#: MainForm.pas:4696
 msgid "Do you want to attach the mouse to the window?"
 msgstr "Voulez-vous attacher la souris à la fenêtre ?"
 
-#: MainForm.pas:4768
+#: MainForm.pas:4794
 msgid "%d POKE(s) went to ROM (or to no memory) and had no effect."
 msgstr "%d POKE sont allés dans la ROM (ou dans aucune mémoire) et n'ont eu aucun effet."
 
-#: MainForm.pas:4769
+#: MainForm.pas:4795
 msgid "ROM changes can be allowed in Options > Settings."
 msgstr "Les modifications de la ROM peuvent être autorisées dans Options > Paramètres."
 
-#: MainForm.pas:4785
+#: MainForm.pas:4811
 msgid "The tape has changed (blocks saved, moved or deleted). Save it?"
 msgstr "La cassette a changé (blocs enregistrés, déplacés ou supprimés). L'enregistrer ?"
 
-#: MainForm.pas:4841
+#: MainForm.pas:4867
 msgid "Screenshot"
 msgstr "Capture d'écran"
 
-#: MainForm.pas:4841
+#: MainForm.pas:4867
 msgid "Screens can be saved as PNG on the Commodore 64."
 msgstr "Sur le Commodore 64, les écrans peuvent être enregistrés en PNG."
 
-#: MainForm.pas:4846
+#: MainForm.pas:4872
 msgid "CPC screen (*.scr)"
 msgstr "Écran CPC (*.scr)"
 
-#: MainForm.pas:4847
+#: MainForm.pas:4873
 msgid "Spectrum screen (*.scr)"
 msgstr "Écran Spectrum (*.scr)"
 
-#: MainForm.pas:4870
+#: MainForm.pas:4896
 msgid "PNG image (*.png)"
 msgstr "Image PNG (*.png)"
 
-#: MainForm.pas:4926
+#: MainForm.pas:4952
 msgid "Restart ochenta now to use the new language?"
 msgstr "Redémarrer ochenta maintenant pour utiliser la nouvelle langue ?"
 
-#: MainForm.pas:5033
+#: MainForm.pas:5059
 msgid "Keeping the previous ROM folder."
 msgstr "Le dossier des ROM précédent est conservé."
 
-#: MainForm.pas:5707
+#: MainForm.pas:5733
 msgid "Command line:"
 msgstr "Ligne de commande :"
 
-#: MainForm.pas:5708
+#: MainForm.pas:5734
 msgid "See Help > Documentation for the options."
 msgstr "Voir Aide > Documentation pour les options."
 
-#: MainForm.pas:5836
+#: MainForm.pas:5862
 msgid "Could not load symbols from "
 msgstr "Impossible de charger les symboles de "
 
-#: MainForm.pas:5842
+#: MainForm.pas:5868
 msgid "No symbols found in "
 msgstr "Aucun symbole trouvé dans "
 
-#: MainForm.pas:5843
+#: MainForm.pas:5869
 msgid "Expected lines like \"LABEL: EQU 0x8000\" (as exported by SjASM / SjASMPlus)."
 msgstr "Lignes attendues comme « LABEL: EQU 0x8000 » (telles qu'exportées par SjASM / SjASMPlus)."
 
-#: MainForm.pas:5860
+#: MainForm.pas:5886
 msgid "Symbol files (*.sym;*.exp;*.lab;*.txt)"
 msgstr "Fichiers de symboles (*.sym;*.exp;*.lab;*.txt)"
 
-#: MainForm.pas:5929
+#: MainForm.pas:5955
 msgid "About ochenta"
 msgstr "À propos d'ochenta"
 
-#: MainForm.pas:5932
+#: MainForm.pas:5958
 msgid "Release "
 msgstr "Version "
 
-#: MainForm.pas:5934
+#: MainForm.pas:5960
 msgid "Written in Free Pascal with Lazarus."
 msgstr "Écrit en Free Pascal avec Lazarus."
 
-#: MainForm.pas:5935
+#: MainForm.pas:5961
 msgid "Spectrum ROMs are copyright Amstrad, who allow their distribution."
 msgstr "Les ROM du Spectrum sont la propriété d'Amstrad, qui en autorise la distribution."
 
@@ -2776,8 +2780,8 @@ msgid "Some tape games (Ghostbusters, Green Beret...) refuse to load with a disk
 msgstr "Certains jeux sur cassette (Ghostbusters, Green Beret...) refusent de se charger avec un lecteur de disquettes sur le bus série. Ouvrir une cassette déconnecte les lecteurs ; insérer une disquette reconnecte le lecteur 8"
 
 #: SettingsForm.pas:709
-msgid "The C64 uses the original ROMs (Kernal.rom, Basic.rom, Char.rom and, for the disk drives, VC1541.rom), which are not distributed: put them in the roms/c64 folder. Their names can be changed in Common > ROMs."
-msgstr "Le C64 utilise les ROM d'origine (Kernal.rom, Basic.rom, Char.rom et, pour les lecteurs de disque, VC1541.rom), qui ne sont pas distribuées : placez-les dans le dossier roms/c64. Leurs noms peuvent être changés dans Commun > ROM."
+msgid "The C64 uses the original ROMs (Kernal.rom, Basic.rom, Char.rom and, for the disk drives, VC1541.rom), in the roms/c64 folder. Their names can be changed in Common > ROMs."
+msgstr "Le C64 utilise les ROM d'origine (Kernal.rom, Basic.rom, Char.rom et, pour les lecteurs de disque, VC1541.rom), dans le dossier roms/c64. Leurs noms peuvent être changés dans Commun > ROM."
 
 #: SettingsForm.pas:955 SettingsForm.pas:1018
 msgid "ROM images (*.rom;*.bin)"
@@ -2827,23 +2831,23 @@ msgstr "Fichier SNA non valide"
 msgid "Invalid Z80 file"
 msgstr "Fichier Z80 non valide"
 
-#: Spectrum.pas:1526 SpectrumC64.inc:103
+#: Spectrum.pas:1533 SpectrumC64.inc:103
 msgid "play pressed, waiting for the motor"
 msgstr "lecture enfoncée, en attente du moteur"
 
-#: Spectrum.pas:1528 SpectrumC64.inc:104
+#: Spectrum.pas:1535 SpectrumC64.inc:104
 msgid "end of tape"
 msgstr "fin de la cassette"
 
-#: Spectrum.pas:1529
+#: Spectrum.pas:1536
 msgid "stopped (auto play waits for the next load)"
 msgstr "arrêtée (la lecture automatique attend le prochain chargement)"
 
-#: Spectrum.pas:3220
+#: Spectrum.pas:3227
 msgid "ZX-Uno BIOS not found: %s"
 msgstr "BIOS du ZX-Uno introuvable : %s"
 
-#: Spectrum.pas:3222
+#: Spectrum.pas:3229
 msgid "ZX-Uno ROMs not found: %s"
 msgstr "ROM du ZX-Uno introuvables : %s"
 
