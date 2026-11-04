@@ -99,7 +99,7 @@ msgstr "Pas de disquette dans ce lecteur"
 msgid "%s - %d files"
 msgstr "%s - %d fichiers"
 
-#: C64Browser.pas:425 MainC64.inc:442 MainForm.pas:1691
+#: C64Browser.pas:425 MainC64.inc:454 MainForm.pas:1691
 msgid "No tape"
 msgstr "Pas de cassette"
 
@@ -143,9 +143,13 @@ msgstr "%d octets enregistrés"
 msgid "The tape is at that file: LOAD it, or press Play"
 msgstr "La cassette est sur ce fichier : faites un LOAD, ou appuyez sur Play"
 
-#: C64Disk.pas:164
+#: C64Disk.pas:191
 msgid "Not a .d64 disk image (its size is not one of a 35, 40 or 42 track disk)"
 msgstr "Ce n'est pas une image de disque .d64 (sa taille n'est pas celle d'un disque de 35, 40 ou 42 pistes)"
+
+#: C64Disk.pas:569
+msgid "Not a valid .g64 disk image"
+msgstr "Ce n'est pas une image de disque .g64 valide"
 
 #: CartBrowser.pas:542 CartBrowser.pas:634 MainModern.inc:750
 msgid "Cartridge browser"
@@ -211,7 +215,7 @@ msgstr "Visible à : %.4Xh-%.4Xh"
 msgid "The cartridge has been modified and not saved."
 msgstr "La cartouche a été modifiée et n'a pas été enregistrée."
 
-#: CartBrowser.pas:784 DiskBrowser.pas:536 MainC64.inc:380
+#: CartBrowser.pas:784 DiskBrowser.pas:536 MainC64.inc:392
 msgid "Could not save "
 msgstr "Impossible d'enregistrer "
 
@@ -327,11 +331,11 @@ msgstr "Fuller"
 msgid "%s is %d bytes, %d expected"
 msgstr "%s fait %d octets, %d attendus"
 
-#: DSK.pas:218
+#: DSK.pas:275
 msgid "Not a DSK disk image"
 msgstr "Ce n'est pas une image de disque DSK"
 
-#: DSK.pas:221
+#: DSK.pas:278
 msgid "Unsupported number of sides"
 msgstr "Nombre de faces non pris en charge"
 
@@ -739,7 +743,15 @@ msgstr "Le lecteur de disque a besoin de la ROM du 1541 (VC1541.rom, dans le dos
 msgid "Could not open "
 msgstr "Impossible d'ouvrir "
 
-#: MainC64.inc:324 MainC64.inc:361
+#: MainC64.inc:324
+msgid "Commodore 64 disk images (*.d64;*.g64)"
+msgstr "Images de disque Commodore 64 (*.d64;*.g64)"
+
+#: MainC64.inc:366
+msgid "Commodore 64 GCR disk images (*.g64)"
+msgstr "Images de disque GCR Commodore 64 (*.g64)"
+
+#: MainC64.inc:371
 msgid "Commodore 64 disk images (*.d64)"
 msgstr "Images de disque Commodore 64 (*.d64)"
 
@@ -764,8 +776,8 @@ msgid "All supported files"
 msgstr "Tous les fichiers pris en charge"
 
 #: MainForm.pas:431
-msgid "Commodore 64 files (*.d64;*.prg;*.p00;*.t64;*.tap)"
-msgstr "Fichiers Commodore 64 (*.d64;*.prg;*.p00;*.t64;*.tap)"
+msgid "Commodore 64 files (*.d64;*.g64;*.prg;*.p00;*.t64;*.tap)"
+msgstr "Fichiers Commodore 64 (*.d64;*.g64;*.prg;*.p00;*.t64;*.tap)"
 
 #: MainForm.pas:431
 msgid "Tape images (*.tap;*.tzx;*.cdt;*.cas;*.tsx)"
@@ -2764,8 +2776,8 @@ msgid "A second 1541, as device 9 on the serial bus. The Floppy menu then has it
 msgstr "Un second 1541, comme périphérique 9 du bus série. Le menu Disquette a alors les entrées du lecteur B: (les lecteurs du C64 sont 8 et 9)"
 
 #: SettingsForm.pas:703
-msgid "What the drives write goes into the .d64 files"
-msgstr "Ce que les lecteurs écrivent va dans les fichiers .d64"
+msgid "What the drives write goes into the .d64 and .g64 files"
+msgstr "Ce que les lecteurs écrivent va dans les fichiers .d64 et .g64"
 
 #: SettingsForm.pas:704
 msgid "Once a drive has been quiet for a moment (and when a disk is taken out), the changes are saved in the file the disk came from. Off: they are kept only until the disk is ejected, unless it is saved with Floppy > Save disk"

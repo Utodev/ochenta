@@ -1,6 +1,11 @@
 { C64Disk: a Commodore 1541 disk as a .d64 image (35 to 42 tracks of 17 to 21 sectors of 256 bytes, with or
   without the error byte per sector) and as the drive reads it: every track as its GCR bytes (sync marks, headers,
-  data blocks and gaps), made from the image, and written back into the image when the drive writes a track. }
+  data blocks and gaps), made from the image, and written back into the image when the drive writes a track.
+
+  Or as a .g64 image: the GCR bytes of every half track as they were on the disk, so the copy protections that
+  a .d64 cannot keep (tracks of other lengths, sectors of their own making, half tracks, syncs and gaps of other
+  sizes, zones without flux) are there. Its tracks are read and written as they are, and saved back as a .g64;
+  the sectors in them that the DOS can read are also decoded into Data (for the disk browser). }
 unit C64Disk;
 
 {$mode objfpc}{$H+}
@@ -16,6 +21,7 @@ const
   D64_SIZE_35 = 174848;
   D64_SIZE_40 = 196608;
   D64_SIZE_42 = 205312;
+  G64_HALF_TRACKS = 84;
 
 type
   TGcrTrack = array of Byte;
@@ -30,8 +36,13 @@ type
     FReadOnly: Boolean;
     FGcr: array[1..D64_MAX_TRACKS] of TGcrTrack;
     FGcrValid: array[1..D64_MAX_TRACKS] of Boolean;
+    FG64: Boolean;
+    FHalf: array[0..G64_HALF_TRACKS - 1] of TGcrTrack;   // .g64: every half track (0 = track 1); empty: none
+    FHalfSpeed: array[0..G64_HALF_TRACKS - 1] of Byte;   // .g64: its speed zone
     function GetTrackGcr(Track: Integer): TGcrTrack;
     procedure BuildTrack(Track: Integer);
+    procedure LoadG64(const Bytes: TBytes);
+    procedure SaveG64(S: TStream);
   public
     constructor Create;
     { Raises on a file that is not a .d64 }
@@ -48,6 +59,13 @@ type
     { The drive has written this track's bytes: read the sectors back into the image }
     procedure TrackWritten(Track: Integer);
     procedure SetGcrByte(Track, Pos: Integer; Value: Byte);
+    { The same by half track, as the head moves (0 = track 1, 1 = track 1.5...): a .d64 has whole tracks only,
+      the head on a half track reads the track it is on half of }
+    function HalfTrackGcr(Half: Integer): TGcrTrack;
+    procedure SetHalfGcrByte(Half, Pos: Integer; Value: Byte);
+    procedure HalfTrackWritten(Half: Integer);
+    { A .g64 image (the GCR of the disk as it was) }
+    property IsG64: Boolean read FG64;
     function DiskName: string;
     function DiskIdBytes: string;
     property Tracks: Integer read FTracks;
@@ -66,7 +84,7 @@ function GcrTrackLength(Track: Integer): Integer;
 implementation
 
 uses
-  Lang;
+  Math, Lang;
 
 const
   GCR_ENC: array[0..15] of Byte = ($0A, $0B, $12, $13, $0E, $0F, $16, $17, $09, $19, $1A, $1B, $0D, $1D, $1E, $15);
@@ -155,6 +173,15 @@ procedure TD64Image.LoadFromBytes(const Bytes: TBytes);
 var
   Sectors, I: Integer;
 begin
+  if (Length(Bytes) >= 12) and (Bytes[0] = Ord('G')) and (Bytes[1] = Ord('C')) and (Bytes[2] = Ord('R')) and
+    (Bytes[3] = Ord('-')) and (Bytes[4] = Ord('1')) and (Bytes[5] = Ord('5')) and (Bytes[6] = Ord('4')) and
+    (Bytes[7] = Ord('1')) then
+  begin
+    LoadG64(Bytes);
+    Exit;
+  end;
+  FG64 := False;
+  for I := 0 to G64_HALF_TRACKS - 1 do SetLength(FHalf[I], 0);
   Sectors := 0;
   case Length(Bytes) of
     D64_SIZE_35, D64_SIZE_35 + 683: FTracks := 35;
@@ -199,8 +226,12 @@ var
 begin
   F := TFileStream.Create(FileName, fmCreate);
   try
-    F.WriteBuffer(FData[0], Length(FData));
-    if Length(FErrors) > 0 then F.WriteBuffer(FErrors[0], Length(FErrors));
+    if FG64 then SaveG64(F)
+    else
+    begin
+      F.WriteBuffer(FData[0], Length(FData));
+      if Length(FErrors) > 0 then F.WriteBuffer(FErrors[0], Length(FErrors));
+    end;
   finally
     F.Free;
   end;
@@ -378,6 +409,10 @@ begin
       Raw[258] := 0;
       Raw[259] := 0;
       for I := 0 to 64 do GcrEncode4(Raw, I * 4, G, Pos + I * 5);
+      // Error 6 (DOS 24, read error in the bytes): a stretch of the block without flux, that reads
+      // as noise (see TC64Drive.RotateOne)
+      if Err = 6 then
+        for I := 20 to 29 do G[Pos + I] := 0;
       Inc(Pos, 325);
     end
     else Put($55, 325);
@@ -394,8 +429,216 @@ begin
     SetLength(Result, 0);
     Exit;
   end;
+  if FG64 then Exit(FHalf[(Track - 1) * 2]);
   if not FGcrValid[Track] then BuildTrack(Track);
   Result := FGcr[Track];
+end;
+
+function TD64Image.HalfTrackGcr(Half: Integer): TGcrTrack;
+begin
+  SetLength(Result, 0);
+  if (Half < 0) or (Half >= G64_HALF_TRACKS) then Exit;
+  if FG64 then Result := FHalf[Half]
+  else Result := GetTrackGcr(Half div 2 + 1);
+end;
+
+procedure TD64Image.SetHalfGcrByte(Half, Pos: Integer; Value: Byte);
+begin
+  if (Half < 0) or (Half >= G64_HALF_TRACKS) then Exit;
+  if not FG64 then
+  begin
+    SetGcrByte(Half div 2 + 1, Pos, Value);
+    Exit;
+  end;
+  if (Pos >= 0) and (Pos < Length(FHalf[Half])) then FHalf[Half][Pos] := Value;
+end;
+
+procedure TD64Image.HalfTrackWritten(Half: Integer);
+var
+  T: Integer;
+begin
+  if (Half < 0) or (Half >= G64_HALF_TRACKS) then Exit;
+  T := Half div 2 + 1;
+  if not FG64 then
+  begin
+    TrackWritten(T);
+    Exit;
+  end;
+  // The GCR is the disk: it is saved as it is; the sectors in it go to Data too
+  FDirty := True;
+  if (Half mod 2 = 0) and (T <= FTracks) then
+  begin
+    FGcr[T] := FHalf[Half];
+    FGcrValid[T] := True;
+    TrackWritten(T);
+  end;
+end;
+
+{ The bits of a track of a .g64 lined up as the drive reads them: the 1541 starts its bytes again after each sync
+  (ten or more 1 bits), wherever the sync ends, and this drive reads whole bytes. So every sync is lengthened to
+  the end of a byte (and to two $FF bytes at least) and what follows starts a byte. A track without syncs is
+  left as it is. }
+function RealignTrack(const Raw: TBytes): TGcrTrack;
+var
+  N, Start, I, Run, K, OutBits: Integer;
+  Res: TGcrTrack;
+
+  function Bit(Idx: Integer): Integer; inline;
+  begin
+    Idx := Idx mod N;
+    Result := (Raw[Idx shr 3] shr (7 - (Idx and 7))) and 1;
+  end;
+
+  procedure Emit(B: Integer);
+  begin
+    if OutBits shr 3 >= Length(Res) then SetLength(Res, Length(Res) * 2 + 16);
+    if B <> 0 then Res[OutBits shr 3] := Res[OutBits shr 3] or ($80 shr (OutBits and 7))
+    else Res[OutBits shr 3] := Res[OutBits shr 3] and not ($80 shr (OutBits and 7));
+    Inc(OutBits);
+  end;
+
+  procedure EndSync(Ones: Integer);
+  var
+    J: Integer;
+  begin
+    while OutBits and 7 <> 0 do
+    begin
+      Emit(1);
+      Inc(Ones);
+    end;
+    if Ones < 16 then
+      for J := 1 to 8 do Emit(1);
+  end;
+
+begin
+  N := Length(Raw) * 8;
+  Result := Copy(Raw);
+  if N = 0 then Exit;
+  // Start right after the end of a sync
+  Start := -1;
+  Run := 0;
+  for I := 0 to 2 * N - 1 do
+    if Bit(I) = 1 then Inc(Run)
+    else
+    begin
+      if Run >= 10 then
+      begin
+        Start := I mod N;
+        Break;
+      end;
+      Run := 0;
+    end;
+  if Start < 0 then Exit;
+  SetLength(Res, Length(Raw) + 64);
+  FillChar(Res[0], Length(Res), 0);
+  OutBits := 0;
+  Run := 0;
+  for K := 0 to N - 1 do
+    if Bit(Start + K) = 1 then
+    begin
+      Inc(Run);
+      Emit(1);
+    end
+    else
+    begin
+      if Run >= 10 then EndSync(Run);
+      Run := 0;
+      Emit(0);
+    end;
+  if Run >= 10 then EndSync(Run);
+  while OutBits and 7 <> 0 do Emit(1);
+  SetLength(Res, OutBits shr 3);
+  Result := Res;
+end;
+
+procedure TD64Image.LoadG64(const Bytes: TBytes);
+
+  function Dw(Pos: Integer): LongWord;
+  begin
+    if Pos + 4 > Length(Bytes) then Exit(0);
+    Result := Bytes[Pos] or (Bytes[Pos + 1] shl 8) or (Bytes[Pos + 2] shl 16) or (LongWord(Bytes[Pos + 3]) shl 24);
+  end;
+
+var
+  Count, I, Len, T, Sectors: Integer;
+  Off, Speed: LongWord;
+  Raw: TBytes;
+begin
+  Count := Bytes[9];
+  if (Count = 0) or (Count > G64_HALF_TRACKS) or (12 + Count * 8 > Length(Bytes)) then
+    raise Exception.Create(_('Not a valid .g64 disk image'));
+  FG64 := True;
+  FTracks := 0;
+  for I := 0 to G64_HALF_TRACKS - 1 do
+  begin
+    SetLength(FHalf[I], 0);
+    FHalfSpeed[I] := SpeedZone(I div 2 + 1);
+    if I >= Count then Continue;
+    Off := Dw(12 + I * 4);
+    if (Off = 0) or (Off + 2 > LongWord(Length(Bytes))) then Continue;
+    Len := Bytes[Off] or (Bytes[Off + 1] shl 8);
+    if (Len = 0) or (Off + 2 + LongWord(Len) > LongWord(Length(Bytes))) then Continue;
+    Raw := Copy(Bytes, Off + 2, Len);
+    FHalf[I] := RealignTrack(Raw);
+    Speed := Dw(12 + Count * 4 + I * 4);
+    if Speed <= 3 then FHalfSpeed[I] := Speed;
+    if (I mod 2 = 0) and (I div 2 + 1 <= D64_MAX_TRACKS) then FTracks := Max(FTracks, I div 2 + 1);
+  end;
+  if FTracks < 35 then FTracks := 35;
+  // The sectors the DOS can read, for the disk browser
+  Sectors := 0;
+  for T := 1 to FTracks do Inc(Sectors, SectorsInTrack(T));
+  SetLength(FData, Sectors * 256);
+  FillChar(FData[0], Length(FData), 0);
+  SetLength(FErrors, 0);
+  for T := 1 to D64_MAX_TRACKS do FGcrValid[T] := False;
+  for T := 1 to FTracks do
+    if Length(FHalf[(T - 1) * 2]) > 0 then
+    begin
+      FGcr[T] := FHalf[(T - 1) * 2];
+      FGcrValid[T] := True;
+      TrackWritten(T);
+    end;
+  FDirty := False;
+end;
+
+procedure TD64Image.SaveG64(S: TStream);
+var
+  Hdr: array[0..11] of Byte;
+  I, MaxLen, Pos: Integer;
+  Offs, Speeds: array[0..G64_HALF_TRACKS - 1] of LongWord;
+  W: Word;
+  Pad: TBytes;
+begin
+  MaxLen := 7928;
+  for I := 0 to G64_HALF_TRACKS - 1 do MaxLen := Max(MaxLen, Length(FHalf[I]));
+  Hdr[0] := Ord('G'); Hdr[1] := Ord('C'); Hdr[2] := Ord('R'); Hdr[3] := Ord('-');
+  Hdr[4] := Ord('1'); Hdr[5] := Ord('5'); Hdr[6] := Ord('4'); Hdr[7] := Ord('1');
+  Hdr[8] := 0; Hdr[9] := G64_HALF_TRACKS; Hdr[10] := MaxLen and $FF; Hdr[11] := MaxLen shr 8;
+  S.WriteBuffer(Hdr, 12);
+  Pos := 12 + G64_HALF_TRACKS * 8;
+  for I := 0 to G64_HALF_TRACKS - 1 do
+  begin
+    Speeds[I] := FHalfSpeed[I];
+    if Length(FHalf[I]) = 0 then Offs[I] := 0
+    else
+    begin
+      Offs[I] := Pos;
+      Inc(Pos, 2 + MaxLen);
+    end;
+  end;
+  S.WriteBuffer(Offs, SizeOf(Offs));
+  S.WriteBuffer(Speeds, SizeOf(Speeds));
+  SetLength(Pad, MaxLen);
+  for I := 0 to G64_HALF_TRACKS - 1 do
+    if Length(FHalf[I]) > 0 then
+    begin
+      W := Length(FHalf[I]);
+      S.WriteBuffer(W, 2);
+      S.WriteBuffer(FHalf[I][0], W);
+      FillChar(Pad[0], MaxLen, $55);
+      if MaxLen > W then S.WriteBuffer(Pad[0], MaxLen - W);
+    end;
 end;
 
 procedure TD64Image.SetGcrByte(Track, Pos: Integer; Value: Byte);

@@ -44,6 +44,12 @@ fpc -O2 -Fu"$ROOT/src" -FU"$BUILD" -FE"$BUILD" "$ROOT/tests/plus3fstest.lpr" > "
   cat "$BUILD/fpc.log"; exit 1; }
 "$BUILD/plus3fstest" "$ROOT/roms"
 
+# The uPD765 (+3, CPC) on the copy protections of extended DSK images
+fpc -O2 -Fu"$ROOT/src" -FU"$BUILD" -FE"$BUILD" "$ROOT/tests/fdcprotect.lpr" > "$BUILD/fpc.log" || {
+  cat "$BUILD/fpc.log"; exit 1; }
+"$BUILD/fdcprotect" > "$BUILD/fdcprotect.out" || { cat "$BUILD/fdcprotect.out"; echo "FAIL  the uPD765 on protected disks"; exit 1; }
+echo "ok    the uPD765 on protected disks: deleted data, SK, weak sectors, repeated IDs, N, wrong cylinder, Read Track, Read ID, overrun"
+
 # DivMMC: ESXDOS on a new SD card
 fpc -O2 -Fu"$ROOT/src" -FU"$BUILD" -FE"$BUILD" "$ROOT/tests/divmmctest.lpr" > "$BUILD/fpc.log" || {
   cat "$BUILD/fpc.log"; exit 1; }
@@ -267,7 +273,7 @@ fpc -O2 -Fu"$ROOT/src" -FU"$BUILD" -FE"$BUILD" "$ROOT/tests/c64cputest.lpr" > "$
 # ... and the whole machine on the real ROMs, which are the user's (roms/c64: Kernal.rom, Basic.rom, Char.rom, VC1541.rom)
 if [ -f "$ROOT/roms/c64/Kernal.rom" ] && [ -f "$ROOT/roms/c64/Basic.rom" ] && [ -f "$ROOT/roms/c64/Char.rom" ] &&
    [ -f "$ROOT/roms/c64/VC1541.rom" ]; then
-  for T in c64spec c64sound c64tape c64save c64back c64ahead; do
+  for T in c64spec c64sound c64tape c64save c64g64 c64back c64ahead; do
     fpc -O2 -Fu"$ROOT/src" -FU"$BUILD" -FE"$BUILD" "$ROOT/tests/$T.lpr" > "$BUILD/fpc.log" || {
       cat "$BUILD/fpc.log"; exit 1; }
   done
@@ -280,6 +286,8 @@ if [ -f "$ROOT/roms/c64/Kernal.rom" ] && [ -f "$ROOT/roms/c64/Basic.rom" ] && [ 
   echo "ok    a program loads from a .tap on the datasette and runs"
   "$BUILD/c64save" "$ROOT/roms" | grep -q "FAIL" && { echo "FAIL  the 1541 drives (SAVE, LOAD, drive 9)"; exit 1; }
   echo "ok    the 1541 saves a program to a .d64, loads it back, and a second drive answers"
+  "$BUILD/c64g64" "$ROOT/roms" "$BUILD/c64g64" > "$BUILD/c64g64.out" || { cat "$BUILD/c64g64.out"; echo "FAIL  the 1541 on a .g64"; exit 1; }
+  echo "ok    the 1541 on a .g64 (shifted bits, half tracks, no flux): loads, saves, and a .d64's error 24"
   "$BUILD/c64back" "$ROOT/roms" > "$BUILD/c64back.out" || { cat "$BUILD/c64back.out"; echo "FAIL  the C64's step back"; exit 1; }
   echo "ok    the C64's step back puts the whole machine back (the 1541 too): it runs on the same again"
   "$BUILD/c64ahead" "$ROOT/roms" > "$BUILD/c64ahead.out" || { cat "$BUILD/c64ahead.out"; echo "FAIL  the C64's RunAhead"; exit 1; }

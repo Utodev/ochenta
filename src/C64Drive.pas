@@ -63,11 +63,12 @@ type
     FMotor, FLed: Boolean;
     FZone: Integer;
     FGcr: TGcrTrack;
-    FGcrTrack: Integer;
+    FGcrTrack: Integer;         // the half track FGcr is (1 = track 1, 2 = track 1.5...), 0 none
     FBytePos: Integer;
     FByteTimer: Integer;
     FSync: Boolean;
     FDataLatch: Byte;
+    FNoise: LongWord;           // what the head reads where the disk has no flux (a .g64's weak bits)
     FWriting: Boolean;
     FWriteDirty: Boolean;
     FWpTransient: Integer;      // cycles the write protect sensor still says "changing"
@@ -297,6 +298,7 @@ begin
   FWpTransient := 0;
   FPhase := 0;
   FGcrTrack := 0;
+  FNoise := $1541ACE5;
   if FRomLoaded then
   begin
     FCpu.PC := 0;
@@ -380,7 +382,9 @@ begin
   NewPhase := Pins and 3;
   if NewPhase <> FPhase then
   begin
-    Delta := (NewPhase - FPhase) and 3;
+    // The head goes to the nearest place of the coil now on (four half tracks round): from where it is, not from
+    // the coil before, so after banging against the stop it is on whole tracks again (a .g64 has half tracks)
+    Delta := (NewPhase - FHalfTrack) and 3;
     if Delta = 1 then
     begin
       if FHalfTrack < 2 * 41 then Inc(FHalfTrack) else Inc(FHeadBumps);
@@ -415,17 +419,17 @@ begin
   FGcrTrack := 0;
   SetLength(FGcr, 0);
   if FDisk = nil then Exit;
-  T := FHalfTrack div 2 + 1;
-  if T > FDisk.Tracks then Exit;
-  FGcr := FDisk.Gcr[T];
-  FGcrTrack := T;
-  if FBytePos >= Length(FGcr) then FBytePos := 0;
+  // A .d64 gives the whole track the head is on half of; a .g64 the half track itself (none: no flux)
+  FGcr := FDisk.HalfTrackGcr(FHalfTrack);
+  if Length(FGcr) = 0 then Exit;
+  FGcrTrack := FHalfTrack + 1;
+  if FBytePos >= Length(FGcr) then FBytePos := FBytePos mod Length(FGcr);
 end;
 
 procedure TC64Drive.FlushWrite;
 begin
   if FWriteDirty and (FDisk <> nil) and (FGcrTrack > 0) then
-    FDisk.TrackWritten(FGcrTrack);
+    FDisk.HalfTrackWritten(FGcrTrack - 1);
   FWriteDirty := False;
 end;
 
@@ -454,7 +458,7 @@ begin
     // The byte the CPU left in port A goes onto the disk
     B := FVia2.PortAPins;
     FGcr[FBytePos] := B;
-    FDisk.SetGcrByte(FGcrTrack, FBytePos, B);
+    FDisk.SetHalfGcrByte(FGcrTrack - 1, FBytePos, B);
     FWriteDirty := True;
     FLastAccess := GetTickCount64;
     FDataLatch := B;
@@ -463,6 +467,15 @@ begin
   else
   begin
     B := FGcr[FBytePos];
+    // No flux (a byte of zero bits, more than the GCR ever has): the drive's gain goes up until it reads noise
+    if B = 0 then
+    begin
+      FNoise := FNoise xor (FNoise shl 13);
+      FNoise := FNoise xor (FNoise shr 17);
+      FNoise := FNoise xor (FNoise shl 5);
+      B := FNoise and $FF;
+      if B = $FF then B := $FE;   // (noise is never a sync)
+    end;
     FDataLatch := B;
     // A sync mark is ten or more 1 bits: a run of $FF bytes (GCR data can have a single one, that is not sync)
     FSync := (B = $FF) and ((FGcr[(FBytePos + 1) mod Length(FGcr)] = $FF) or
@@ -562,9 +575,9 @@ begin
   StateBlock(S, Save, FCredit, PtrUInt(@FZone) + SizeOf(FZone) - PtrUInt(@FCredit));
   StateBlock(S, Save, FGcrTrack, PtrUInt(@FHeadNoise) + SizeOf(FHeadNoise) - PtrUInt(@FGcrTrack));
   if Save then Exit;
-  if (FDisk <> nil) and (FGcrTrack > 0) and (FGcrTrack <= FDisk.Tracks) then
+  if (FDisk <> nil) and (FGcrTrack > 0) and (Length(FDisk.HalfTrackGcr(FGcrTrack - 1)) > 0) then
   begin
-    FGcr := FDisk.Gcr[FGcrTrack];
+    FGcr := FDisk.HalfTrackGcr(FGcrTrack - 1);
     if FBytePos >= Length(FGcr) then FBytePos := 0;
   end
   else

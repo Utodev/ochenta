@@ -100,7 +100,19 @@ also shown by Help > Documentation, F1).
 - TAP and TZX (1.20) tapes with fast loading or real-time loading, auto-load on open.
 - SNA and Z80 (v1/v2/v3) snapshots, load and save; ochenta's own .e80 snapshots of every model (the
   only kind for the ZX Spectrum Next and the ZX-Uno).
-- +3 disk drive (uPD765) with standard and extended DSK images, writable.
+- +3 disk drive (uPD765) with standard and extended DSK images, writable. Copy protections (the same on the CPC):
+  everything an extended DSK keeps is reproduced as the uPD765 does it. Deleted data: Read Data of a deleted sector
+  (SK=0) reads it and sets the control mark, with end of cylinder when it was the last one (AMSDOS reads the deleted
+  directory sectors of Speedlock disks so), and SK=1 skips it. CRC errors in IDs and data, missing address marks.
+  Weak sectors (whose bytes change on each read): an extended DSK that keeps several copies of a sector gives the
+  next one on each read, and the Speedlock +3 disks dumped with a single copy of their weak sector get a second one
+  made when loaded (writing a weak sector leaves it a normal one). Several sectors with the same ID (the one that
+  comes next under the head is read), the ID's C, H, R and N all compared (a sector of another cylinder sets wrong
+  cylinder, and bad cylinder when it is FF), short and long sectors (N=6 sectors longer than the track, as Hexagon
+  and Speedlock CPC use), Read Track in the order of the track whatever the IDs, Read ID going round the track, and
+  the overrun: a sector the program stops reading part way ends with OR when it has gone by (Hexagon's and
+  Speedlock's loaders read only the start of a long sector). With the disk's timing on, the sectors are where their
+  sizes and gaps put them round the track.
 - Disk browser: list the +3DOS files on a disk (or the SAMDOS ones on a SAM Coupé disk: type, start or autostart line,
   length), rename, delete, and import from / export to the PC.
 - DivMMC with esxDOS 0.8.9 (bundled in `esxdos/`, from esxdos.org): SD card
@@ -828,7 +840,8 @@ the directory: the one named as the disk image (GAME.BAS or GAME.BIN for GAME.DS
 for RASTAN1.DSK), else DISC, DISK, START, LOADER, GAME or RUN, else the first BASIC program, a file with no extension
 or the smallest binary (a loader is a few hundred bytes); empty files and names that can't be typed (the "1-------"
 decorations of cracked disks) are skipped. A disk whose directory AMSDOS can't read (a boot disk, as many commercial
-ones: the directory isn't where AMSDOS looks) is started with `|CPM`. It is a guess, as there is no standard: when it
+ones: the directory isn't where AMSDOS looks) is started with `|CPM`. Protected disks (Speedlock, Hexagon and others
+in extended DSK images) load: see the +3's disk drive in [Features](#features) for what the controller reproduces. It is a guess, as there is no standard: when it
 isn't the right one, type the command yourself. The Disk browser reads the CPC's CP/M directories (on a CPC the headers are AMSDOS ones: Import offers a binary with an AMSDOS header, loaded and run at the address you give, and Export asks whether to keep a file's header; a file that already has one is copied as it is. A `.SCR` is offered at `&C000`).
 
 **Snapshots**: File > Save snapshot writes a CPC `.sna` (the format of CPCEmu and Winape: the Z80, the Gate Array, CRTC,
@@ -930,7 +943,7 @@ the sound, the tape and the disk controller, which the other machines share; `sr
 |---|---|
 | MGT (`.mgt`, or a `.dsk`) | 819200 bytes: 80 cylinders, 2 sides, 10 sectors of 512 bytes, the two sides alternating track by track; also written back as one (Save disk) |
 | SAD (`.sad`) | SAm Disk: the header `Aley's disk backup`, sides, cylinders, sectors and sector size/64, then the sectors, all of side 1 then all of side 2; written back as one |
-| DSK, extended DSK | the CPC's container, with any geometry: what SAMdisk writes for a SAM Coupé disk (10 sectors of 512 bytes numbered from 1) is told from a CPC's disk by its tracks, not by its signature |
+| DSK, extended DSK | the CPC's container, with any geometry: what SAMdisk writes for a SAM Coupé disk (10 sectors of 512 bytes numbered from 1) is told from a CPC's disk by its tracks, not by its signature. The WD1772 reproduces what it keeps of copy protections: CRC errors, deleted data (the record type bit), weak sectors (several copies of a sector: each read gives the next) and several sectors with the same ID (read in turn) |
 | raw 720K | 737280 bytes (80 x 2 x 9 x 512, CP/M) |
 
 A SAM Coupé disk is accepted on the SAM Coupé only: on the +3 or the CPC the error says it is a SAM Coupé disk and that the machine is chosen in the
@@ -1088,7 +1101,8 @@ it; a disk ROM that does not suit the main ROM is left out, and so is a missing 
 (the Floppy menu says so; also with the MSX1 slot layout, above). The disk images are raw sectors (`.dsk`): 720K
 (80 cylinders, 2 sides, 9 sectors of 512 bytes), 360K (40 cylinders, 2 sides, or 80 cylinders and 1 side; told apart by the
 boot sector's media byte), and 180K, 320K and 160K ones; they are FAT12 volumes, and a .dsk is saved back as raw sectors
-(never converted to an Amstrad DSK). **File > Open** of a `.dsk` inserts it in drive A: and restarts the machine, which
+(never converted to an Amstrad DSK). Raw sectors keep nothing of a disk's copy protection (no IDs, marks or errors), so
+an MSX disk that needs one has to be a copy that works without it. **File > Open** of a `.dsk` inserts it in drive A: and restarts the machine, which
 boots it (a DOS disk: its MSX-DOS to the `A>` prompt; a data disk or no disk: Disk BASIC starts, and runs AUTOEXEC.BAS
 if the disk has it; `PHILIPSDISK.rom` first asks the date, which Auto load answers with ENTER). The Floppy menu and the disk browser work as on the other machines: the
 browser shows the root directory of the FAT12 disk (name, type, size, attributes) and imports, exports, renames and
@@ -1183,18 +1197,23 @@ Fast loading (Tape > Fast loading) runs the emulation flat out, muted, while a t
 **Programs (`.prg`, `.p00`, `.t64`).** Opening one (File > Open, drag and drop, the command line) resets the machine, waits for the BASIC prompt, puts the program in memory and
 types `RUN` (if it starts at `$0801`, with its BASIC line) or `SYS` and its start address. A `.t64` (a tape container) loads its first program the same way.
 
-**Disks (`.d64`).** Opening a `.d64` (35, 40 or 42 tracks, with or without the error bytes) puts it in drive 8 and, with File > Open, resets the machine and types `LOAD"*",8,1` and `RUN`. The Floppy
+**Disks (`.d64`, `.g64`).** Opening a `.d64` (35, 40 or 42 tracks, with or without the error bytes) or a `.g64` puts it in drive 8 and, with File > Open, resets the machine and types `LOAD"*",8,1` and `RUN`. The Floppy
 menu (drive A: is drive 8, B: is drive 9) and `--disk`, `--diskb` do the same for the drives, so inserting a disk in either drive also resets the machine and types `LOAD"*",8,1` (or `,9,1` for drive 9) and `RUN`, unless Alt or AltGr is held (as for every machine; the hint of the Media drives says so too): *Insert disk*, *New disk* (a formatted empty `.d64`), *Save disk* (as
-`.d64`; also the disk the drives have written, see below) and *Eject*. The drive is a real 1541: its 6502 runs `VC1541.rom`, with its two 6522 VIAs, 2K of RAM, the stepper motor moving
-the head half a track at a time, the motor and the LED, the disk turning at 300 rpm with the four speed zones (the bytes of every track come under the head one by one, 26 to
+`.d64`, or as `.g64` for a `.g64`; also the disk the drives have written, see below) and *Eject*. The drive is a real 1541: its 6502 runs `VC1541.rom`, with its two 6522 VIAs, 2K of RAM, the stepper motor moving
+the head half a track at a time (to the nearest place of the coil that is on, so after hitting the stop it is on whole tracks again), the motor and the LED, the disk turning at 300 rpm with the four speed zones (the bytes of every track come under the head one by one, 26 to
 32 cycles each, as GCR with its sync marks, headers, data blocks and gaps), the write protect sensor and the byte-ready signal that sets the overflow flag; and the
 serial bus (ATN, CLK and DATA, open collector, with the drive answering ATN by itself) joins its VIA to CIA 2. Everything the DOS does is the DOS's own: LOAD, SAVE, `OPEN` and the
 command channel (`NEW`, `SCRATCH`, `VALIDATE`...), the fast loaders that run code in the drive, the formats. What a program writes is decoded from the GCR the head wrote back
-into the image, so a disk formatted or saved to in the emulator is a real `.d64`. With **Settings > Commodore 64 > What the drives write goes into the .d64 files** (`--c64_savedisk`, on by
+into the image, so a disk formatted or saved to in the emulator is a real `.d64`. With **Settings > Commodore 64 > What the drives write goes into the .d64 and .g64 files** (`--c64_savedisk`, on by
 default) the file is written once the drive has been quiet for a moment and when the disk is taken out; with it off the changes are kept in memory until the disk is ejected unless Floppy > Save disk
-is used. A `.d64` that is read-only on the PC is a write-protected disk. The error bytes of the `.d64` (no sync, header or data not found, checksum and ID errors) are reproduced, for copy protections that read them.
+is used. A `.d64` that is read-only on the PC is a write-protected disk. The error bytes of the `.d64` (no sync, header or data not found, checksum, ID errors and error 24, a data block that can't be read: part of it without flux) are reproduced, for copy protections that read them.
+A **`.g64`** keeps the GCR of every half track as it was on the disk, so the protections a `.d64` can't keep work: tracks of other lengths, sectors and
+syncs of their own making, data on half tracks, missing tracks, and stretches without flux (bytes `00`), which the head reads as noise that changes on
+each turn. The bits of each track are lined up as the 1541 reads them (it starts its bytes again after each sync, ten or more 1 bits): every sync
+is lengthened to the end of its byte. What the drive writes goes into the GCR, which is saved as a `.g64`; the disk browser shows the files the DOS
+can read from it.
 **Fast floppy disk access** (Floppy menu) runs the emulation flat out, muted, while a drive works: without it a disk loads at the real speed (a 1541's: about 400 bytes a second). At that speed the drive is heard, as the other machines' drives are, with Settings > Common > Storage > Emulate floppy drive noise (`floppynoise`, on by default): the motor turning, the head scratching the disk as it turns under it, a knock for each step of the head (a seek is a buzz of them) and the rattle of the head hitting its stop at track 0. While the disk turns and no step has been heard for 3 seconds, the head moves now and then by itself.
-The second drive (device 9) is connected with Settings > Commodore 64 > Second disk drive, with the Floppy menu's "Drive 9: connected" (the "Drive B:" entry), with `--c64_drive9`, or by giving it a disk. `G64` images, the 1571 and the 1581 are not emulated.
+The second drive (device 9) is connected with Settings > Commodore 64 > Second disk drive, with the Floppy menu's "Drive 9: connected" (the "Drive B:" entry), with `--c64_drive9`, or by giving it a disk. `P64` and `NIB` images, the 1571 and the 1581 are not emulated.
 
 **Not emulated**: cartridges (`.crt`) and the expansion port, the user port and RS-232, the REU, `.t64` and `.g64` files, tape recording (SAVE to tape), snapshots, the datasette's
 sound, the 8580 SID and the filter's exact curve. The sound is mixed in mono.
@@ -1265,13 +1284,13 @@ Conditions and watches use the debugger's expressions: hex numbers (`$C000`, or 
 | Cursor keys and Ctrl as a joystick | `--c64_cursorjoy` / `--no-c64_cursorjoy` | `c64_cursorjoy` (default on) |
 | Control port of that joystick | `--c64_joyport 1\|2\|3` (3: both) | `c64_joyport` (default `3`, both) |
 | Second disk drive (device 9) | `--c64_drive9` / `--no-c64_drive9` | `c64_drive9` (default off) |
-| What the drives write goes into the .d64 files | `--c64_savedisk` / `--no-c64_savedisk` | `c64_savedisk` (default on) |
+| What the drives write goes into the .d64 and .g64 files | `--c64_savedisk` / `--no-c64_savedisk` | `c64_savedisk` (default on) |
 | Disconnect the drives while a tape is loaded | `--c64_tapenodrive` / `--no-c64_tapenodrive` | `c64_tapenodrive` (default on) |
 
 **Tests**: `tests/c64cputest.lpr` (needs no ROMs: the 6510's flags, decimal mode, addressing modes and cycle counts (every documented opcode against the
 Programmer's Reference Guide's table), interrupts, undocumented opcodes, the CIA's time of day clock and timer outputs, the VIC-II's border over the
 sprites, the SID's voice 3 as read by the CPU, the `.d64` GCR coding and the debugger's expressions) and, when the four ROMs are in `roms/c64`,
-`c64spec`, `c64sound` (the SID plays a note at its pitch), `c64tape` (a program made by `tests/mkc64tap.py` loads from a `.tap`), `c64save` (SAVE and LOAD on a new `.d64`, and a second drive), `c64back` (the step back: the machine kept while the 1541 works, put back, runs on the same again), `c64ahead` (RunAhead: the picture shown is that of 2 frames later, and the machine and its sound are the same as without it) and, with `C64_DAAD_D64` set to a `.d64` of a DAAD game,
+`c64spec`, `c64sound` (the SID plays a note at its pitch), `c64tape` (a program made by `tests/mkc64tap.py` loads from a `.tap`), `c64save` (SAVE and LOAD on a new `.d64`, and a second drive), `c64g64` (a `.g64` with shifted bits, a half track and a track without flux: LOAD, SAVE and saving it back, and a `.d64` sector with error 24), `c64back` (the step back: the machine kept while the 1541 works, put back, runs on the same again), `c64ahead` (RunAhead: the picture shown is that of 2 frames later, and the machine and its sound are the same as without it) and, with `C64_DAAD_D64` set to a `.d64` of a DAAD game,
 `c64daad` (the Adventure Debugger follows its condacts), all run by `run-tests.sh`. `tests/c64run.lpr <roms/c64> [frames] [d64 or tap] [commands]` boots the machine and prints its screen as text (`C64PPM=file.ppm` saves the picture).
 
 ### ochenta snapshots (.e80)
@@ -2042,7 +2061,7 @@ can be carried.
 ochenta [options] [file]
 ```
 
-A file (.tap, .tzx, .cdt, .sna, .z80, .dsk, .mgt, .sad, .nex, .e80, or the Commodore 64's .d64, .prg, .p00 and .t64) is opened as with File > Open, so a tape or disk is loaded
+A file (.tap, .tzx, .cdt, .sna, .z80, .dsk, .mgt, .sad, .nex, .e80, or the Commodore 64's .d64, .g64, .prg, .p00 and .t64) is opened as with File > Open, so a tape or disk is loaded
 automatically. Options start with `-` or `--` and take their value as the next argument or after
 "=" (`--model=128k`). Options are applied in this order whatever their position: machine, files,
 symbols, breakpoints, typed keys.
@@ -2053,7 +2072,7 @@ symbols, breakpoints, typed keys.
 | `--speed N` | CPU speed 1, 2, 4, 8, 16 or 32 (as in Settings > Common > General) |
 | `--scale N` | window zoom 1 to 4 |
 | `--tape FILE` | insert a .tap, .tzx or .cdt without starting it (combine with `--keyin`; a Commodore 64 tape is a .tap) |
-| `--disk FILE` | insert a .dsk, .mgt or .sad (a .d64 on the Commodore 64: drive 8) in drive A: (switches to the +3 unless `--model` says otherwise; a CPC 464 becomes a 6128; a SAM Coupe disk needs `--model sam`, and says so if it isn't); `--diska` is the same |
+| `--disk FILE` | insert a .dsk, .mgt or .sad (a .d64 or .g64 on the Commodore 64: drive 8) in drive A: (switches to the +3 unless `--model` says otherwise; a CPC 464 becomes a 6128; a SAM Coupe disk needs `--model sam`, and says so if it isn't); `--diska` is the same |
 | `--diskb FILE` | insert a disk image in drive B: (connects drive B:) |
 | `--sym FILE` | load a symbol file (also `-s`); the breakpoints given on the command line can then use its symbols, both as addresses (`--bp MAIN`) and in conditions |
 | `--bp ADDR` | execution breakpoint at ADDR: hex or a symbol (`#NAME` forces the symbol) |
@@ -2118,7 +2137,7 @@ off as `--no-name` (`--no-fastload`...). In ochenta.ini each one is a key with t
 | `--c64_joyport N` | Commodore 64: the control port of that joystick, `1`, `2` or `3` for both (the default) | Commodore 64 |
 | `--c64_drive9` | Commodore 64: a second 1541, drive 9 (off by default; `--diskb` connects it too) | Commodore 64 |
 | `--c64_tapenodrive` | Commodore 64: opening a tape disconnects the disk drives, as some tape games need (on by default) | Commodore 64 |
-| `--c64_savedisk` | Commodore 64: what the drives write goes into the `.d64` files (on by default) | Commodore 64 |
+| `--c64_savedisk` | Commodore 64: what the drives write goes into the `.d64` and `.g64` files (on by default) | Commodore 64 |
 | `--msx_joystick` | MSX: cursor keys and right Ctrl as joystick 1 (on by default) | MSX |
 | `--msx_cartmapper M` | MSX: mapper of the cartridges: `auto` (the default), `plain`, `konami`, `konamiscc`, `ascii8` or `ascii16` | MSX |
 | `--msx_mapper M` | MSX2: the RAM mapper's ports: `auto` (the default: off when Auto load starts a tape), `on` or `off`; from the next reset | MSX |
@@ -2289,6 +2308,9 @@ snapshots (the run after restoring one is the same run as the first time).
 collection of games), and `tests/CPC-MANUAL-TESTS.md` lists what was tried by hand and how it went.
 `tests/cpcrun.lpr` runs a CPC with a disk or tape for N frames and saves pictures
 (`cpcrun roms cpc6128 game.dsk 1500 out.png 500:early.png`), to try programs without the GUI.
+`tests/fdcprotect.lpr` (run by `run-tests.sh`) puts the uPD765 of the +3 and the CPC, with the disk's timing and
+without, through what protected extended DSK images have: deleted data with SK=0 and SK=1, weak sectors, several
+sectors with the same ID, the N of the ID, wrong and bad cylinder, Read Track, Read ID and the overrun of a long sector.
 
 `tests/samtest.lpr` (run by `run-tests.sh`; see [SAM Coupé](#sam-coupé)) tests the SAM Coupé's ASIC, WD1772, SAA1099, disk formats and snapshots, and with the real ROM (set `SAM_TEST_DIR` to a folder
 with `samcoupe.rom`, `SAMDOSVersion2.0.dsk` and `DAAD.MGT`) boots it, saves to tape and loads back, boots SAMDOS and reads a DAAD game. `tests/samrun.lpr` and `tests/sambatch.lpr` try the machine, a disk or a folder of them without the GUI.

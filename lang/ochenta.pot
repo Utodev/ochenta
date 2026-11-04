@@ -99,7 +99,7 @@ msgstr ""
 msgid "%s - %d files"
 msgstr ""
 
-#: C64Browser.pas:425 MainC64.inc:442 MainForm.pas:1691
+#: C64Browser.pas:425 MainC64.inc:454 MainForm.pas:1691
 msgid "No tape"
 msgstr ""
 
@@ -143,8 +143,12 @@ msgstr ""
 msgid "The tape is at that file: LOAD it, or press Play"
 msgstr ""
 
-#: C64Disk.pas:164
+#: C64Disk.pas:191
 msgid "Not a .d64 disk image (its size is not one of a 35, 40 or 42 track disk)"
+msgstr ""
+
+#: C64Disk.pas:569
+msgid "Not a valid .g64 disk image"
 msgstr ""
 
 #: CartBrowser.pas:542 CartBrowser.pas:634 MainModern.inc:750
@@ -211,7 +215,7 @@ msgstr ""
 msgid "The cartridge has been modified and not saved."
 msgstr ""
 
-#: CartBrowser.pas:784 DiskBrowser.pas:536 MainC64.inc:380
+#: CartBrowser.pas:784 DiskBrowser.pas:536 MainC64.inc:392
 msgid "Could not save "
 msgstr ""
 
@@ -327,11 +331,11 @@ msgstr ""
 msgid "%s is %d bytes, %d expected"
 msgstr ""
 
-#: DSK.pas:218
+#: DSK.pas:275
 msgid "Not a DSK disk image"
 msgstr ""
 
-#: DSK.pas:221
+#: DSK.pas:278
 msgid "Unsupported number of sides"
 msgstr ""
 
@@ -739,7 +743,15 @@ msgstr ""
 msgid "Could not open "
 msgstr ""
 
-#: MainC64.inc:324 MainC64.inc:361
+#: MainC64.inc:324
+msgid "Commodore 64 disk images (*.d64;*.g64)"
+msgstr ""
+
+#: MainC64.inc:366
+msgid "Commodore 64 GCR disk images (*.g64)"
+msgstr ""
+
+#: MainC64.inc:371
 msgid "Commodore 64 disk images (*.d64)"
 msgstr ""
 
@@ -764,7 +776,7 @@ msgid "All supported files"
 msgstr ""
 
 #: MainForm.pas:431
-msgid "Commodore 64 files (*.d64;*.prg;*.p00;*.t64;*.tap)"
+msgid "Commodore 64 files (*.d64;*.g64;*.prg;*.p00;*.t64;*.tap)"
 msgstr ""
 
 #: MainForm.pas:431
@@ -2764,7 +2776,7 @@ msgid "A second 1541, as device 9 on the serial bus. The Floppy menu then has it
 msgstr ""
 
 #: SettingsForm.pas:703
-msgid "What the drives write goes into the .d64 files"
+msgid "What the drives write goes into the .d64 and .g64 files"
 msgstr ""
 
 #: SettingsForm.pas:704

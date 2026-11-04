@@ -700,7 +700,7 @@ begin
   FC64Drive9 := AddCheck(Group, _('Second disk drive (device 9)'), Y);
   FC64Drive9.Hint := _('A second 1541, as device 9 on the serial bus. The Floppy menu then has its drive B: entries (the ' +
     'C64''s drives are 8 and 9)');
-  FC64SaveDisk := AddCheck(Group, _('What the drives write goes into the .d64 files'), Y + 30);
+  FC64SaveDisk := AddCheck(Group, _('What the drives write goes into the .d64 and .g64 files'), Y + 30);
   FC64SaveDisk.Hint := _('Once a drive has been quiet for a moment (and when a disk is taken out), the changes are saved ' +
     'in the file the disk came from. Off: they are kept only until the disk is ejected, unless it is saved with Floppy > Save disk');
   FC64TapeNoDrive := AddCheck(Group, _('Disconnect the drives while a tape is loaded'), Y + 60);

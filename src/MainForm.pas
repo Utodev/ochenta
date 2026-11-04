@@ -428,8 +428,8 @@ end;
 
 function OpenFilter: string;
 begin
-  Result := _F('All supported files|*.tap;*.tzx;*.cdt;*.sna;*.z80;*.dsk;*.mgt;*.sad;*.nex;*.e80;*.rom;*.cas;*.tsx;*.d64;*.prg;*.p00;*.t64|' +
-    'Commodore 64 files (*.d64;*.prg;*.p00;*.t64;*.tap)|*.d64;*.prg;*.p00;*.t64;*.tap|' +
+  Result := _F('All supported files|*.tap;*.tzx;*.cdt;*.sna;*.z80;*.dsk;*.mgt;*.sad;*.nex;*.e80;*.rom;*.cas;*.tsx;*.d64;*.g64;*.prg;*.p00;*.t64|' +
+    'Commodore 64 files (*.d64;*.g64;*.prg;*.p00;*.t64;*.tap)|*.d64;*.g64;*.prg;*.p00;*.t64;*.tap|' +
     'MSX cartridges (*.rom)|*.rom|' +
     'Tape images (*.tap;*.tzx;*.cdt;*.cas;*.tsx)|*.tap;*.tzx;*.cdt;*.cas;*.tsx|' +
     'Snapshots (*.sna;*.z80;*.e80)|*.sna;*.z80;*.e80|' +
@@ -1446,13 +1446,13 @@ begin
   M := FEmu.Spec.Model;
   Memory := FEmu.Spec.Info.Memory;
   case Kind of
-    1: Result := DiskFits or ((Memory = mkC64) and (Ext = '.d64'));
+    1: Result := DiskFits or ((Memory = mkC64) and ((Ext = '.d64') or (Ext = '.g64')));
     2: Result := SDAvailable;
     // Tapes and cartridges have lists of their own (the tape and cartridge menus); the files opened
     // include them as well, judged by their type below
     3, 4: Result := RecentFits(FileName, 0);
   else
-    if (Ext = '.d64') or (Ext = '.prg') or (Ext = '.p00') or (Ext = '.t64') then Result := Memory = mkC64
+    if (Ext = '.d64') or (Ext = '.g64') or (Ext = '.prg') or (Ext = '.p00') or (Ext = '.t64') then Result := Memory = mkC64
     else if Ext = '.tap' then Result := not (Memory in [mkCPC, mkMSX]) and ((Memory = mkC64) = (C64FileKind(FileName) = 3))      // the SAM Coupé's ROM loads the Spectrum's standard speed blocks
     else if Ext = '.tzx' then Result := Memory <> mkC64
     else if (Ext = '.cas') or (Ext = '.tsx') then Result := Memory = mkMSX

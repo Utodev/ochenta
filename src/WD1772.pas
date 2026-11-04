@@ -284,16 +284,25 @@ begin
 end;
 
 { The sector the track register and sector register ask for on the head's
-  track: the index in the track, or -1 }
+  track: the index in the track, or -1. A track can have several sectors with the same ID
+  (a protection): the one after the last the head went past }
 function TWD1772.FindSector(out Trk: PTrack): Integer;
 var
-  I: Integer;
+  I, J, Count: Integer;
 begin
   Result := -1;
   Trk := CurrentTrack;
   if Trk = nil then Exit;
-  for I := 0 to High(Trk^.Sectors) do
-    if (Trk^.Sectors[I].C = FTrackReg) and (Trk^.Sectors[I].R = FSectorReg) then Exit(I);
+  Count := Length(Trk^.Sectors);
+  for J := 0 to Count - 1 do
+  begin
+    I := (FIdIndex[FDrive] + J) mod Count;
+    if (Trk^.Sectors[I].C = FTrackReg) and (Trk^.Sectors[I].R = FSectorReg) then
+    begin
+      FIdIndex[FDrive] := I + 1;
+      Exit(I);
+    end;
+  end;
 end;
 
 { A command ends: the busy bit goes, with the error bits it leaves }
@@ -404,7 +413,7 @@ end;
 procedure TWD1772.BeginSectorOp;
 var
   Trk: PTrack;
-  Index, Len: Integer;
+  Index, Len, Copies: Integer;
   Writing: Boolean;
 begin
   Writing := (FCommand and $20) <> 0;
@@ -426,7 +435,9 @@ begin
     if FTimed then FBusyUntil := FNow + RotationT * 5 else FBusyUntil := FNow;
     Exit;
   end;
-  Len := Length(Trk^.Sectors[Index].Data);
+  // A weak sector (several copies of it in the image) gives each read the next copy
+  Copies := SectorCopies(Trk^.Sectors[Index]);
+  Len := Length(Trk^.Sectors[Index].Data) div Copies;
   FBufferLen := Len;
   FBufferPos := 0;
   FReadyAt := SectorTime(Trk, Index, FNow);
@@ -439,7 +450,11 @@ begin
   end
   else
   begin
-    FBuffer := Copy(Trk^.Sectors[Index].Data, 0, Len);
+    with Trk^.Sectors[Index] do
+    begin
+      FBuffer := Copy(Data, (NextCopy mod Copies) * Len, Len);
+      NextCopy := (NextCopy + 1) mod Copies;
+    end;
     FPhase := wpRead;
     if (Trk^.Sectors[Index].ST1 and $20) <> 0 then FStatus := FStatus or ST_CRC;
     if (Trk^.Sectors[Index].ST2 and $40) <> 0 then FStatus := FStatus or ST_RECORD;
@@ -755,6 +770,13 @@ begin
             Inc(FReadyAt, ByteT);
             if FBufferPos >= FBufferLen then
             begin
+              // Writing a weak sector leaves it a normal one
+              with FWriteTrk^.Sectors[FWriteSector] do
+                if SectorCopies(FWriteTrk^.Sectors[FWriteSector]) > 1 then
+                begin
+                  SetLength(Data, FBufferLen);
+                  NextCopy := 0;
+                end;
               Move(FBuffer[0], FWriteTrk^.Sectors[FWriteSector].Data[0], FBufferLen);
               // The data mark: A0 bit 0 = a deleted one
               if (FCommand and 1) <> 0 then

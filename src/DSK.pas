@@ -12,7 +12,10 @@ type
   TSector = record
     C, H, R, N: Byte;
     ST1, ST2: Byte;
+    { Data holds Copies(...) copies of the sector one after another when the sector is weak
+      (its bytes change on each read): extended DSK keeps them that way }
     Data: TBytes;
+    NextCopy: Integer;   // the copy the next read gives
   end;
 
   TTrack = record
@@ -22,6 +25,10 @@ type
   end;
   PTrack = ^TTrack;
 
+  { How many copies of a weak sector Data holds (1 for a normal sector) }
+  function SectorCopies(const Sec: TSector): Integer;
+
+type
   TDiskImage = class
   private
     FTracks: array of array[0..1] of TTrack;
@@ -31,6 +38,7 @@ type
     FWriteProtected: Boolean;
     FRawImage: Boolean;
     function GetCylinders: Integer;
+    procedure AddSpeedlockWeakCopies;
   public
     constructor Create;
     procedure LoadFromFile(const FileName: string);
@@ -67,9 +75,58 @@ uses
 
 
 const
+  SPEEDLOCK_WEAK_FROM = 256;
   STD_SIGNATURE = 'MV - CPC';
   EXT_SIGNATURE = 'EXTENDED';
   MAX_CYLINDERS = 84;
+
+function SectorCopies(const Sec: TSector): Integer;
+var
+  Size: Integer;
+begin
+  Size := 128 shl (Sec.N and 7);
+  if (Length(Sec.Data) > Size) and (Length(Sec.Data) mod Size = 0) then
+    Result := Length(Sec.Data) div Size
+  else
+    Result := 1;
+end;
+
+{ Speedlock +3 (1987, 1988) keeps on track 0 a sector with a data CRC error whose bytes change
+  each time it is read, and the loader reads it several times to check that they do. Images
+  made from a single read keep only one copy of it: when the boot sector is Speedlock's, such
+  a sector gets a second copy with its weak bytes changed, as extended DSK images that keep
+  several reads have. }
+procedure TDiskImage.AddSpeedlockWeakCopies;
+const
+  CRC_ERROR = $20;    // ST1 data error, ST2 data error in data field
+  WEAK_FROM = SPEEDLOCK_WEAK_FROM;
+var
+  Trk: PTrack;
+  I, J, Size: Integer;
+  Text: string;
+  Found: Boolean;
+begin
+  if (Length(FTracks) = 0) or not FTracks[0][0].Formatted then Exit;
+  Trk := @FTracks[0][0];
+  Found := False;
+  for I := 0 to High(Trk^.Sectors) do
+    if Length(Trk^.Sectors[I].Data) > 0 then
+    begin
+      SetString(Text, PChar(@Trk^.Sectors[I].Data[0]), Length(Trk^.Sectors[I].Data));
+      if Pos('SPEEDLOCK +3 DISC PROTECTION', Text) > 0 then Found := True;
+    end;
+  if not Found then Exit;
+  for I := 0 to High(Trk^.Sectors) do
+    with Trk^.Sectors[I] do
+    begin
+      Size := 128 shl (N and 7);
+      if ((ST1 and CRC_ERROR) = 0) or ((ST2 and CRC_ERROR) = 0) or (Length(Data) <> Size) or
+        (Size <= WEAK_FROM) then Continue;
+      SetLength(Data, Size * 2);
+      Move(Data[0], Data[Size], Size);
+      for J := WEAK_FROM to Size - 1 do Data[Size + J] := not Data[J];
+    end;
+end;
 
 constructor TDiskImage.Create;
 begin
@@ -266,6 +323,7 @@ begin
       end;
       Inc(TrackStart, TrackSize);
     end;
+  AddSpeedlockWeakCopies;
   FModified := False;
 end;
 

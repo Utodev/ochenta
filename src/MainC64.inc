@@ -178,7 +178,7 @@ begin
   end;
 end;
 
-{ What kind of file a Commodore 64 takes: 1 a disk (.d64), 2 a program (.prg, .p00, .t64), 3 a tape (.tap with the C64's
+{ What kind of file a Commodore 64 takes: 1 a disk (.d64, .g64), 2 a program (.prg, .p00, .t64), 3 a tape (.tap with the C64's
   header: the Spectrum has .tap files too), 0 none }
 function C64FileKind(const FileName: string): Integer;
 var
@@ -188,7 +188,7 @@ var
 begin
   Result := 0;
   Ext := LowerCase(ExtractFileExt(FileName));
-  if Ext = '.d64' then Result := 1
+  if (Ext = '.d64') or (Ext = '.g64') then Result := 1
   else if (Ext = '.prg') or (Ext = '.p00') or (Ext = '.t64') then Result := 2
   else if Ext = '.tap' then
   begin
@@ -277,7 +277,7 @@ begin
   Result := True;
 end;
 
-{ A .d64 into drive 8 (Drive 0) or 9 (Drive 1) }
+{ A .d64 or .g64 into drive 8 (Drive 0) or 9 (Drive 1) }
 procedure TMainWindow.InsertC64Disk(Drive: Integer; const FileName: string);
 var
   Disk: TD64Image;
@@ -321,7 +321,7 @@ var
 begin
   Dlg := TOpenDialog.Create(Self);
   try
-    Dlg.Filter := _F('Commodore 64 disk images (*.d64)|*.d64|All files|*.*');
+    Dlg.Filter := _F('Commodore 64 disk images (*.d64;*.g64)|*.d64;*.g64|All files|*.*');
     Dlg.InitialDir := Settings.LastDir;
     Dlg.Options := Dlg.Options + [ofFileMustExist];
     if Dlg.Execute then InsertC64Disk(Drive, Dlg.FileName);
@@ -346,11 +346,13 @@ procedure TMainWindow.SaveC64Disk(Drive: Integer; AskName: Boolean);
 var
   Dlg: TSaveDialog;
   Target: string;
+  G64: Boolean;
 begin
   FEmu.Lock;
   try
     if FEmu.Spec.C64Hw.DiskAt(Drive) = nil then Exit;
     Target := FEmu.Spec.C64Hw.DiskAt(Drive).FileName;
+    G64 := FEmu.Spec.C64Hw.DiskAt(Drive).IsG64;
   finally
     FEmu.Unlock;
   end;
@@ -358,12 +360,22 @@ begin
   begin
     Dlg := TSaveDialog.Create(Self);
     try
-      Dlg.Filter := _F('Commodore 64 disk images (*.d64)|*.d64');
-      Dlg.DefaultExt := 'd64';
+      // A .g64 is saved as a .g64 (its GCR does not fit in a .d64)
+      if G64 then
+      begin
+        Dlg.Filter := _F('Commodore 64 GCR disk images (*.g64)|*.g64');
+        Dlg.DefaultExt := 'g64';
+      end
+      else
+      begin
+        Dlg.Filter := _F('Commodore 64 disk images (*.d64)|*.d64');
+        Dlg.DefaultExt := 'd64';
+      end;
       Dlg.InitialDir := Settings.LastDir;
       Dlg.Options := Dlg.Options + [ofOverwritePrompt];
       if not Dlg.Execute then Exit;
       Target := Dlg.FileName;
+      if G64 and (LowerCase(ExtractFileExt(Target)) <> '.g64') then Target := ChangeFileExt(Target, '.g64');
     finally
       Dlg.Free;
     end;

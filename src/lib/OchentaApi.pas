@@ -1017,9 +1017,9 @@ begin
   try
     try
       // A Commodore 64: a disk goes in drive 8, a program is put in and run, a tape (.tap) is played
-      if IsC64Model(Inst.Emu.Spec.Model) and ((Ext = '.d64') or (Ext = '.prg') or (Ext = '.p00') or (Ext = '.t64') or (Ext = '.tap')) then
+      if IsC64Model(Inst.Emu.Spec.Model) and ((Ext = '.d64') or (Ext = '.g64') or (Ext = '.prg') or (Ext = '.p00') or (Ext = '.t64') or (Ext = '.tap')) then
       begin
-        if Ext = '.d64' then
+        if (Ext = '.d64') or (Ext = '.g64') then
         begin
           Disk := TD64Image.Create;
           try
