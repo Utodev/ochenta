@@ -705,7 +705,9 @@ it all again; Reset (Ctrl+F6) is the Next's soft reset.
 **.nex files** (File > Open, or the command line) switch to the Next if needed and are loaded
 into its memory and started, as NextZXOS's `.nexload` does (versions 1.0 to 1.3: loading screens
 of every kind, palette, the copper code, which starts at once, and the registers as the header
-asks). A program that asks for its own file (to read more data from it: through the handle the
+asks). As on the real machine, they run on top of NextZXOS: one opened while the Next is still
+booting (just switched to, or reset) waits until NextZXOS is up, so that its esxDOS calls
+(`RST $08`) find NextZXOS and the display is as NextZXOS leaves it. A program that asks for its own file (to read more data from it: through the handle the
 header asks for, or opening it again by name with F_OPEN) gets a handle that the esxDOS calls
 F_READ, F_SEEK, F_FGETPOS, F_FSTAT and F_CLOSE read from the .nex; for
 DISK_FILEMAP, which programs use to stream data straight from the card, the file is also copied

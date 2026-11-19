@@ -302,7 +302,7 @@ procedure TSpectrum.NextRenderLine(Line, X0, X1: Integer);
 var
   WY, X, Y, S, I, K, Px, Py, Col, Row, Addr, Bank, Idx, Cols, SX, SY: Integer;
   UlaPal, L2Pal, SprPal, TmPal, Prio, Pri, ScrollX: Integer;
-  BorderC, Fallback, C, Ink, Paper: LongWord;
+  BorderC, UlaBorder, Fallback, C, Ink, Paper: LongWord;
   TransRGB: Word;
   UlaOn, TmOn, L2On, SprOn, LoRes, HiRes, HiColour, NextMode, Visible, Over: Boolean;
   Pixels, Attr, B, InkMask: Byte;
@@ -347,7 +347,14 @@ begin
   end
   else
     BorderC := FNextPalRGB[UlaPal, 16 + FBorder];
-  if (FNextPal[UlaPal, 16 + FBorder] shr 1) = TransRGB then BorderC := Fallback;
+  // A border in the transparent colour lets the layers under it show (a
+  // 320x256 Layer 2, sprites over the border); where none is, the fallback
+  UlaBorder := BorderC;
+  if (FNextPal[UlaPal, 16 + FBorder] shr 1) = TransRGB then
+  begin
+    BorderC := Fallback;
+    UlaBorder := 0;
+  end;
   if (WY < 0) or (WY >= 256) then
   begin
     for X := 0 to FB_WIDTH - 1 do Dst[X] := BorderC;
@@ -368,7 +375,7 @@ begin
   // ULA (or LoRes): the border, and the 256x192 picture in the middle
   if UlaOn then
   begin
-    for S := 0 to 639 do ULay[S] := BorderC;
+    for S := 0 to 639 do ULay[S] := UlaBorder;
     Py := WY - 32;
     if (Py >= 0) and (Py < 192) and (Py >= FNextClip[CLIP_ULA, 2]) and (Py <= FNextClip[CLIP_ULA, 3]) then
     begin

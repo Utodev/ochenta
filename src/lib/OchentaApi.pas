@@ -1050,7 +1050,7 @@ begin
       else if Ext = '.sna' then LoadSNA(Inst.Emu.Spec, Name)
       else if Ext = '.z80' then LoadZ80(Inst.Emu.Spec, Name)
       else if Ext = '.e80' then Inst.Emu.Spec.LoadOwnSnapshot(Name)
-      else if Ext = '.nex' then Inst.Emu.Spec.LoadNex(Name)
+      else if Ext = '.nex' then Inst.Emu.Spec.OpenNex(Name)
       else
       begin
         SetError(Inst, 'unsupported file type: ' + Ext);

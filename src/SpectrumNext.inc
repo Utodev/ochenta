@@ -169,6 +169,8 @@ begin
   FNexOpen := False;
   FNexData := nil;
   FNexName := '';
+  FNextOsFrames := 0;      // NextZXOS boots again (a pending .nex waits for it)
+  FNexWaitFrames := 0;
   NextSetDivEntries;
   // Display: palettes, clips, sprites, copper (the palettes keep their
   // colours over a soft reset)
@@ -1053,6 +1055,110 @@ begin
   end;
   // No command line
   if Cli <> 0 then Poke(Cli, 0);
+end;
+
+{ The bytes a .nex file must have for everything its header lists (as
+  LoadNex reads it), -1 if it isn't a .nex file }
+function NexNeeded(const D: TBytes): Int64;
+var
+  Flags: Byte;
+  K, BanksAt, Screen2: Integer;
+  V13, Copper: Boolean;
+begin
+  if (Length(D) < 512) or (D[0] <> Ord('N')) or (D[1] <> Ord('e')) or (D[2] <> Ord('x')) or
+     (D[3] <> Ord('t')) then
+    Exit(-1);
+  Flags := D[10];
+  V13 := (D[4] = Ord('V')) and (D[5] = Ord('1')) and (D[7] >= Ord('3'));
+  if V13 then
+  begin
+    BanksAt := D[144] or (D[145] shl 8) or (D[146] shl 16) or (D[147] shl 24);
+    Screen2 := D[152];
+    Copper := D[153] <> 0;
+  end
+  else
+  begin
+    BanksAt := 0;
+    Screen2 := 0;
+    Copper := False;
+  end;
+  Result := 512;
+  if ((Flags and $80) = 0) and ((Flags and (1 or 4 or $40)) <> 0) then Inc(Result, 512);
+  if (Flags and 1) <> 0 then Inc(Result, 3 * 16384);
+  if (Flags and 2) <> 0 then Inc(Result, 6912);
+  if (Flags and 4) <> 0 then Inc(Result, 12288);
+  if (Flags and 8) <> 0 then Inc(Result, 12288);
+  if (Flags and 16) <> 0 then Inc(Result, 12288);
+  if ((Flags and $40) <> 0) and (Screen2 <> 3) then Inc(Result, 5 * 16384);
+  if BanksAt >= 512 then Result := BanksAt;
+  if Copper and (BanksAt < 512 + 2048) then Inc(Result, 2048);
+  for K := 0 to 111 do
+    if (K < RAM_BANKS) and (D[18 + K] <> 0) then Inc(Result, 16384);
+end;
+
+{ NextZXOS is up: out of the boot ROM and configuration mode, with its
+  interrupts on for a few frames (it boots with them off). Then a .nex
+  opened before is loaded; without NextZXOS (no card, no distribution) it
+  is after a while anyway. }
+procedure TSpectrum.NextOsFrame;
+const
+  READY_FRAMES = 10;
+  GIVE_UP_FRAMES = 3000;   // a minute
+var
+  Name: string;
+begin
+  if FNextOsFrames >= 0 then
+  begin
+    if not FNextBootOn and ((FNextReg[$03] and 7) <> 0) and FCpu.IFF1 then Inc(FNextOsFrames)
+    else FNextOsFrames := 0;
+    if FNextOsFrames >= READY_FRAMES then FNextOsFrames := -1;
+  end;
+  if FNexPending = '' then Exit;
+  Inc(FNexWaitFrames);
+  if (FNextOsFrames < 0) or (FNexWaitFrames >= GIVE_UP_FRAMES) then
+  begin
+    Name := FNexPending;
+    FNexPending := '';
+    try
+      LoadNex(Name);
+    except
+      // Checked when it was opened: only a file changed since fails
+    end;
+  end;
+end;
+
+function TSpectrum.NextOsUp: Boolean;
+begin
+  Result := FNextOsFrames < 0;
+end;
+
+procedure TSpectrum.OpenNex(const FileName: string);
+var
+  D: TBytes;
+  S: TFileStream;
+  Need: Int64;
+begin
+  S := TFileStream.Create(FileName, fmOpenRead or fmShareDenyWrite);
+  try
+    SetLength(D, S.Size);
+    if S.Size > 0 then S.ReadBuffer(D[0], S.Size);
+  finally
+    S.Free;
+  end;
+  Need := NexNeeded(D);
+  if Need < 0 then raise Exception.Create(_('Not a .nex file'));
+  if Need > Length(D) then raise Exception.Create(_('The .nex file is cut short'));
+  // Without a card NextZXOS can't boot: nothing to wait for
+  if NextOsUp or (FDiv.Card = nil) then
+  begin
+    FNexPending := '';
+    LoadNex(FileName);
+  end
+  else
+  begin
+    FNexPending := FileName;
+    FNexWaitFrames := 0;
+  end;
 end;
 
 { The open .nex file onto the SD card, for DISK_FILEMAP: its sectors there }

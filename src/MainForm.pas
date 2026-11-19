@@ -2789,7 +2789,7 @@ begin
       else if Ext = '.z80' then
         LoadZ80(FEmu.Spec, FileName)
       else if Ext = '.nex' then
-        FEmu.Spec.LoadNex(FileName)
+        FEmu.Spec.OpenNex(FileName)
       else if Ext = '.e80' then
         FEmu.Spec.LoadOwnSnapshot(FileName)
       else if (Ext = '.dsk') or (Ext = '.mgt') or (Ext = '.sad') then

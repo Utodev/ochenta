@@ -96,6 +96,26 @@ begin
     Check(Pixel(32 + 11, 32 + 20) = $FF0000, 'Layer 2 transparent pixel');
     Out_($123B, $00);
 
+    // Layer 2 320x256 (by columns) under the ULA's black border: it shows
+    // only when the border's colour is the transparent one
+    NextReg($68, $00);                    // ULA on, over Layer 2
+    NextReg($15, $10);                    // U S L
+    NextReg($70, $10);                    // 320x256
+    Out_($FE, 0);                         // border black
+    Sp.RamBank(8)^[5 * 256 + 5] := $1C;   // green at 5,5: in the border
+    Out_($123B, $02);
+    Frame;
+    Check(Pixel(5, 5) = $000000, 'an opaque border covers Layer 2 320x256');
+    NextReg($14, $00);                    // black is transparent
+    Frame;
+    Check(Pixel(5, 5) = $00FF00, 'a transparent border shows Layer 2 320x256');
+    NextReg($14, $E3);
+    NextReg($70, $00);
+    NextReg($15, $00);
+    NextReg($68, $80);
+    Sp.RamBank(8)^[5 * 256 + 5] := 0;
+    Out_($123B, $00);
+
     // A sprite: pattern 0 all colour 3 (blue in the default palette) but
     // its top-left pixel transparent, at 50,60, over the border allowed
     Out_($303B, 0);

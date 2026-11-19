@@ -249,6 +249,11 @@ type
     FNexName: string;     // the .nex file's name, for programs that open it again
     FNexMap: array of Int64;                // where it is on the SD card (sector, count pairs)
     FNexMapPos: Integer;                    // DISK_FILEMAP: the next pair to give
+    // A .nex opened before NextZXOS is up waits for it (.nexload runs under
+    // NextZXOS: the program may call its esxDOS API, and it sets the display)
+    FNexPending: string;
+    FNextOsFrames: Integer;                 // frames NextZXOS has looked ready (-1: it is up)
+    FNexWaitFrames: Integer;                // frames the pending .nex has waited
     // The Next's SPI flash (port E7 bit 7 selects it, EB its data): where
     // the firmware keeps the extra cores; in memory only, made on first use
     FNextSpiCS: Byte;                       // port E7
@@ -504,6 +509,7 @@ type
     procedure NextPortPaging(Bank: Boolean);
     procedure NextUpdatePaging;
     procedure NextSetDivEntries;
+    procedure NextOsFrame;
     procedure NextVideoReset;
     procedure NextPaletteWrite(Value: Byte; NineBits: Boolean);
     procedure NextSetPal(Pal, Index: Integer; Value: Word);
@@ -938,6 +944,12 @@ type
     { Load a .nex program (as NextZXOS's .nexload does) and start it; raises
       on errors }
     procedure LoadNex(const FileName: string);
+    { As LoadNex, but if NextZXOS hasn't booted yet (the Next has just been
+      switched on or reset) the program is loaded once it has, as on the
+      real machine; a file that isn't a whole .nex is refused at once }
+    procedure OpenNex(const FileName: string);
+    { NextZXOS has booted since the last reset }
+    function NextOsUp: Boolean;
     { Boot through its firmware (TBBLUE.FW on the card, started by the FPGA's
       boot ROM in NextBootRom) instead of starting NextZXOS directly; set
       before choosing the model }
@@ -1264,7 +1276,11 @@ begin
   FCpu.Z80N := IsNext;
   Z80NMnemonics := IsNext;
   FDiv.ControlReadable := IsNext;
-  if not IsNext then FDiv.NextEntries := False;
+  if not IsNext then
+  begin
+    FDiv.NextEntries := False;
+    FNexPending := '';
+  end;
   BuildContention;
   FTape.ClockHz := FInfo.ClockHz;
   // TZX's "stop the tape if in 48K mode"
@@ -5019,6 +5035,7 @@ begin
   FRenderCell := 0;
   Inc(FFrameCount);
   AdvanceAutoKeys;
+  if IsNext then NextOsFrame;
   if FIsSAM then
   begin
     SAMSyncAutoKeys;
@@ -5123,7 +5140,7 @@ function TSpectrum.AheadAllowed: Boolean;
 begin
   Result := (FRunAheadFrames > 0) and not FTape.Playing and not FRecorder.Active and (FFDC.Activity = 0) and
     (FWD.Activity = 0) and not FDaadOn and (FAutoKeyPos >= Length(FAutoKeys)) and (FUnoAutoLoad < 0) and
-    (FNextResetReq = 0) and
+    (FNextResetReq = 0) and (FNexPending = '') and
     (not FIsSAM or ((FSamPlayFrame < 0) and (FSamSwapDisk = nil))) and
     (not FIsMSX or (not FMsxDatePending and (FMsxEnterFrom < 0)));
   if Result and (FDiv.Card <> nil) and (FDiv.Card.LastAccess <> 0) then

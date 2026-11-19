@@ -43,7 +43,7 @@ On a Commodore 64 (13) the key is column * 8 + row of its keyboard matrix (0 to 
 | Memory | `ochenta_read_mem`, `ochenta_write_mem` (as the CPU sees it), `ochenta_set_rom_writable`, `ochenta_ram_bank_count`, `ochenta_read_ram_bank`, `ochenta_write_ram_bank` (the physical 16K RAM banks) |
 | Paging | `ochenta_get_paging` (7FFD, 1FFD, what is in each 16K slot, the DivMMC...; on the SAM Coupé: `Port7FFD` is LMPR, `Port1FFD` is HMPR, `UnoConf` is VMPR, and the slots hold a RAM page, -1 for ROM0 or -2 for ROM1), `ochenta_write_port` (7FFD, 1FFD; on the SAM Coupé `FA` LMPR, `FB` HMPR, `FC` VMPR, `FE` border, `F9` line interrupt, and `F8` with the CLUT entry in the high byte), `ochenta_set_slot3_bank`, `ochenta_next_reg_get`, `ochenta_next_reg_set` (the Next's MMU is in its registers 50-57) |
 | Debugging | `ochenta_set_breakpoint`, `ochenta_get_breakpoint` (flags: 1 execution, 2 read, 4 write, 128 disabled), `ochenta_clear_breakpoints`, `ochenta_step_into`, `ochenta_step_over`, `ochenta_run_to` (they pause the machine first), `ochenta_get_state` (running, paused, why it stopped, PC, frames, fps...), `ochenta_get_break_reason` |
-| Loading | `ochenta_load_ram` (bytes into memory, then `ochenta_set_reg` PC), `ochenta_load_file` (.sna, .z80, .e80, .nex; a .tap or .tzx is inserted and loaded) |
+| Loading | `ochenta_load_ram` (bytes into memory, then `ochenta_set_reg` PC), `ochenta_load_file` (.sna, .z80, .e80, .nex; a .tap or .tzx is inserted and loaded; a .nex opened while the Next is still booting is loaded by the frames that follow, once NextZXOS is up) |
 | Input | `ochenta_key`, `ochenta_set_kempston` |
 
 Every call that touches the machine takes the engine's lock, so a host can call from its UI thread while the

@@ -340,6 +340,8 @@ begin
     FNexOpen := False;
     FNexData := nil;
     FNexName := '';
+    FNexPending := '';
+    FNextOsFrames := -1;     // whatever the snapshot has, NextZXOS was there
     FNextResetReq := 0;
     NextSetDivEntries;
     NextUpdatePaging;
