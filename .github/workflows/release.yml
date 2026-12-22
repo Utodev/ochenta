@@ -112,6 +112,8 @@ jobs:
           make -C lazarus lazbuild
           printf '#!/bin/sh\nexec "%s/lazarus/lazbuild" --lazarusdir="%s/lazarus" "$@"\n' "$PWD" "$PWD" > lazbuild
           chmod +x lazbuild
+          # Apple's new linker crashes with what Free Pascal 3.2.2 gives it: the classic one, still in Xcode 16
+          echo '-k-ld_classic' | sudo tee -a /etc/fpc.cfg
       - name: Build
         run: sh build-macos.sh --lazbuild "$RUNNER_TEMP/lazbuild" --cpu universal --sdl "$RUNNER_TEMP/libSDL2-2.0.0.dylib"
       - name: Package
