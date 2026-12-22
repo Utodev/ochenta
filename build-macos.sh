@@ -73,8 +73,9 @@ case "$CPU" in
   *) echo "--cpu must be aarch64, x86_64 or universal" >&2; exit 1 ;;
 esac
 
-# The release number: the build's date and time (see CLAUDE.md)
-printf "{ Release number: the build date and time (YYYYMMDDHHMM), written before every build (see CLAUDE.md) }\nconst\n  OCHENTA_RELEASE = '%s';\n" "$(date +%Y%m%d%H%M)" > src/Release.inc
+# The release number: the build's date and time (see CLAUDE.md), or $OCHENTA_RELEASE (the GitHub releases' one,
+# the same for every system)
+printf "{ Release number: the build date and time (YYYYMMDDHHMM), written before every build (see CLAUDE.md) }\nconst\n  OCHENTA_RELEASE = '%s';\n" "${OCHENTA_RELEASE:-$(date +%Y%m%d%H%M)}" > src/Release.inc
 VERSION=$(sed -n "s/.*OCHENTA_RELEASE = '\([0-9]*\)'.*/\1/p" src/Release.inc)
 
 WORK=$(mktemp -d)
@@ -85,7 +86,7 @@ BINS=""
 for C in $CPUS; do
   echo "Building for $C..."
   rm -f src/ochenta
-  if ! "$LAZ" src/ochenta.lpi > "$WORK/lazbuild-$C.log" 2>&1; then
+  if ! "$LAZ" --cpu="$C" src/ochenta.lpi > "$WORK/lazbuild-$C.log" 2>&1; then
     tail -30 "$WORK/lazbuild-$C.log" >&2
     echo "lazbuild failed for $C" >&2
     exit 1

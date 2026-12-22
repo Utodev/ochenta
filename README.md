@@ -1159,6 +1159,7 @@ that send their bits on a timer, with no handshake (those of many cracks), are t
 `VC1541.rom` (16K, the 1541's DOS) (with the macOS ochenta.app, a ROM file missing from the app's own ROM folder is looked for in
 `~/Library/Application Support/ochenta/roms`). Their names can be changed in Settings > Common > ROMs (choose the Commodore 64 there). Without the
 first three the machine does not start (ochenta says which are missing and stays as it was); without `VC1541.rom` it starts with no disk drive.
+The ROMs are the work of Commodore, © Commodore Business Machines (see [ROMs](#roms)).
 
 **The picture** is the 320x200 screen with a border of 16 pixels at each side and 44 lines above and below (352x288; the real border is wider), every pixel
 twice as wide as in the VIC-II's own resolution. The outer 8 of those lines, above and below, are always plain border: raster lines 15 to 286 are
@@ -2207,6 +2208,7 @@ bw=1
 | `specnext/` | empty: unpack the ZX Spectrum Next distribution here (it isn't included, as it has its own licence) |
 | `zxnext.img` | the ZX Spectrum Next's SD card, next to ochenta.ini, made from the distribution the first time the Next is used |
 | `zxuno/` | the ZX-Uno's BIOS (`FIRMWARE.ZX1`) and ROMs (`ROMS.ZX1`) |
+| `roms/c64/` | the Commodore 64's ROMs and the 1541's, (c) Commodore Business Machines |
 | `esxdos/` | esxDOS 0.8.9: `ESXMMC.BIN` (the DivMMC firmware) and the SYS and BIN folders for new SD cards |
 | `README.md` | this file |
 | `LICENSE` | the license, GNU GPL v3 (Help > License) |
@@ -2223,13 +2225,22 @@ makes `ochenta-VERSION-x86_64.AppImage` (a single file that runs on most Linux d
 `chmod +x` it and run it; it needs `appimagetool` in the PATH, or `APPIMAGETOOL=path`, and GTK 2 and SDL2 installed on the machine that
 builds it: it carries them, with their libraries, so it needs nothing installed to run, only the C library and the
 graphics drivers of the system; like the packages it keeps its settings in `~/.config/ochenta`) and
-`ochenta-VERSION-windows.zip` with `ochenta.exe` (built with lazbuild) and its folders, to unpack
-anywhere. The three packages have a `lib` folder (`/usr/lib/ochenta/lib` in the Linux ones) with the native
+`ochenta-VERSION-linux.zip`, the program and its folders to unpack anywhere (it needs GTK 2, and SDL2 for the sound, and keeps
+its settings next to the program).
+
+Windows packages: `package.sh` also makes `ochenta-VERSION-windows.zip`, with `ochenta.exe` (built with lazbuild) and its
+folders, to unpack anywhere, and `ochenta-VERSION-windows-setup.exe`, an installer (see [Windows installer](#windows-installer)).
+`./package.sh --windows` makes only the Windows ones and `./package.sh --linux` only the Linux ones.
+
+All these packages have a `lib` folder (`/usr/lib/ochenta/lib` in the Linux ones) with the native
 library for host applications (`ochentalib.dll`, or `libochenta.so`) and its documentation, `LIBRARY.md`; `package.sh`
 builds the library with `src/lib/build-lib.sh` if it is not built yet. They also have a `tests` folder with the
-C# host demo (`OchentaHostDemo`: its sources and `build.bat`; the Windows .zip has it built too, `OchentaHostDemo.exe --selftest`).
+C# host demo (`OchentaHostDemo`: its sources and `build.bat`; the Windows ones have it built too, `OchentaHostDemo.exe --selftest`).
 
 The Spectrum and CPC ROMs are copyright Amstrad, who allow their distribution.
+
+The Commodore 64's ROMs (KERNAL, BASIC and character generator) and the 1541's DOS are (c) Commodore Business Machines
+(the BASIC, also Microsoft). The rights to them belong to their present owners; they are not covered by ochenta's licence.
 
 The ZX Spectrum Next's boot ROM (`roms/tbblue_loader.rom`, from the ZEsarUX distribution) is
 (c) Victor Trucco and Fabio Belavenuto (TBBlue), GPL v3. The Next's distribution (firmware,
@@ -2297,6 +2308,34 @@ Security > Automation); without it the image is made without the layout. Options
 default `build/macos/ochenta.app`), `--out DIR` (default `build/packages`) and `--sign IDENTITY` (signs the
 `.dmg` with a "Developer ID Application" identity; unsigned by default).
 
+### Windows installer
+
+`ochenta-VERSION-windows-setup.exe` installs ochenta for the current user, without administrator rights, in
+`%LOCALAPPDATA%\Programs\ochenta` (another folder can be chosen, one the user can write in: ochenta keeps `ochenta.ini`
+and the ZX Spectrum Next's SD card next to the program). It adds a Start menu entry and, if asked, a desktop icon, and speaks English,
+Spanish, French, Portuguese (Brazilian) and German. Installing a newer one over it keeps the settings; uninstalling
+leaves the files ochenta or the user put in the folder (`ochenta.ini`, `zxnext.img`, `specnext`, the user's own ROMs). It is not signed, so Windows
+SmartScreen may warn the first time. `package.sh` makes it from the .zip with [Inno Setup 6](https://jrsoftware.org/isinfo.php) and
+`installer/ochenta.iss`; `ISCC=path` tells where its `ISCC.exe` is if it is not in a usual place.
+
+### Releases on GitHub
+
+The workflow `.github/workflows/release.yml` builds everything on GitHub's machines and makes a release with it. To run it: on GitHub,
+Actions > Release > Run workflow, or `gh workflow run release.yml`. It takes the sources of the branch as they are on GitHub, with
+the date and time as the release number, and makes a **draft** release, tagged `vVERSION` when it is published, with:
+
+| File | What it is |
+|---|---|
+| `ochenta-VERSION-windows-setup.exe` | Windows installer |
+| `ochenta-VERSION-windows.zip` | Windows, to unpack anywhere |
+| `ochenta-VERSION-linux.zip` | Linux (x86_64), to unpack anywhere |
+| `ochenta_VERSION_amd64.deb`, `ochenta-VERSION-1.x86_64.rpm`, `ochenta-VERSION-x86_64.AppImage` | Linux packages |
+| `ochenta-VERSION-macos.zip`, `ochenta-VERSION-macos.dmg` | `ochenta.app` for Apple Silicon and Intel Macs, zipped and as a disk image |
+
+If any of them can't be made there is no release. Check the draft and its notes on GitHub (Releases) and press *Publish
+release*. The app is signed ad hoc, not notarized by Apple: the first time macOS asks to allow it in System Settings >
+Privacy & Security. The MSX2's QUANTIKA ROMs in the release are the ones in the repository: commit them when they change.
+
 ## Tests
 
 `tests/run-tests.sh` builds and runs the FUSE Z80 core tests with `fpc`
@@ -2328,7 +2367,7 @@ screen text. See the comment at the top of the file for its arguments.
 
 ## ROMs
 
-The MSX BIOS is not distributed: it goes in `roms/msx/` (see [MSX](#msx)), which git ignores. The Commodore 64's ROMs (`Kernal.rom`, `Basic.rom`, `Char.rom` and the 1541's `VC1541.rom`) are in `roms/c64/` (see [Commodore 64](#commodore-64)).
+The MSX BIOS is not distributed: it goes in `roms/msx/` (see [MSX](#msx)), which git ignores. The Commodore 64's ROMs (`Kernal.rom`, `Basic.rom`, `Char.rom` and the 1541's `VC1541.rom`) are in `roms/c64/` (see [Commodore 64](#commodore-64)): they are the originals, the work of Commodore, (c) Commodore Business Machines, with the BASIC made from Microsoft's; see `roms/README.md`.
 
 The SAM Coupé's ROM (`samcoupe.rom`, version 3.0) and the SAMDOS 2 disk (`SAMDOS2.dsk`) are in `roms/`, (c) MGT (the games and disks used to try the machine are not distributed). Another ROM can be named
 in Settings > Common > ROMs. The SAM Coupé emulation was written from its Technical Manual and checked against its behaviour; no code of SimCoupe (GPL v2) or of any other emulator is used.

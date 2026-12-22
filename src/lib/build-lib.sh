@@ -12,7 +12,8 @@ mkdir -p "$OUT/units"
 LAZARUS_DIR=${LAZARUS_DIR:-/mnt/c/lazarus}
 FPCW="$LAZARUS_DIR/fpc/3.2.2/bin/i386-win32/fpc.exe"
 if [ "$1" != "linux" ] && [ -x "$FPCW" ]; then
-  W() { wslpath -w "$1"; }
+  # (cygpath: Git Bash on Windows, as in the GitHub releases)
+  if command -v wslpath >/dev/null; then W() { wslpath -w "$1"; }; else W() { cygpath -w "$1"; }; fi
   "$FPCW" -O2 -Mobjfpc -Sh -Fu"$(W "$ROOT/src")" -Fu"$(W "$ROOT/src/lib")" -FU"$(W "$OUT/units")" \
     -FE"$(W "$OUT")" "$(W "$ROOT/src/lib/ochentalib.lpr")" | grep -E "Error|Fatal|Linking" || true
   ls "$OUT/ochentalib.dll"

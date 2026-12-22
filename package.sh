@@ -1,10 +1,14 @@
 #!/bin/sh
-# Makes .deb and .rpm packages of the Linux build (run build.sh first) and
-# a .zip of the Windows one (ochenta.exe in this folder, built with lazbuild).
+# Makes .deb, .rpm, .AppImage and .zip packages of the Linux build (run build.sh first) and
+# a .zip and an installer of the Windows one (ochenta.exe in this folder, built with lazbuild).
 #
 #   ./package.sh            the packages, into build/packages/
+#   ./package.sh --windows  only the Windows ones
+#   ./package.sh --linux    only the Linux ones
 #
-# The .zip has an ochenta-VERSION-windows folder with ochenta.exe, roms, esxdos,
+# The installer is made from the .zip's files with Inno Setup 6 and installer/ochenta.iss; ISCC=path
+# tells where its ISCC.exe is if it isn't in a usual place. PYTHON=command uses another python3.
+# The Windows .zip has an ochenta-VERSION-windows folder with ochenta.exe, roms, esxdos,
 # zxuno, README.md and LICENSE (ochenta.ini is made there when ochenta closes), and a
 # lib folder with the native library for host applications (ochentalib.dll) and
 # its documentation (LIBRARY.md), and a tests folder with the C# host demo
@@ -32,8 +36,17 @@ ROOT=$(pwd)
 
 VERSION=$(sed -n "s/.*OCHENTA_RELEASE = '\([0-9]*\)'.*/\1/p" src/Release.inc)
 [ -n "$VERSION" ] || { echo "No release number in src/Release.inc" >&2; exit 1; }
+WINDOWS=1
+LINUX=1
+case "$1" in
+  '') ;;
+  --windows) LINUX=0 ;;
+  --linux) WINDOWS=0 ;;
+  *) echo "Unknown option: $1 (--windows or --linux)" >&2; exit 1 ;;
+esac
+PYTHON=${PYTHON:-python3}
 MAINTAINER="Uto <csanchez@kioskoymas.com>"
-SUMMARY="8 bit machines emulator (ZX Spectrum, ZX-Uno, ZX Spectrum Next, Amstrad CPC, SAM Coupe, MSX2)"
+SUMMARY="8 bit machines emulator (ZX Spectrum, ZX-Uno, ZX Spectrum Next, Amstrad CPC, SAM Coupe, MSX2, Commodore 64)"
 OUT="$ROOT/build/packages"
 mkdir -p "$OUT"
 
@@ -55,24 +68,27 @@ for F in Kernal.rom Basic.rom Char.rom VC1541.rom; do
 done
 
 # The native library, for the packages' lib folder (built here if needed)
-if [ ! -f build/lib/ochentalib.dll ]; then
-  src/lib/build-lib.sh >/dev/null 2>&1 || echo "Could not build ochentalib.dll: the .zip has no lib folder" >&2
+if [ $WINDOWS = 1 ] && [ ! -f build/lib/ochentalib.dll ]; then
+  sh src/lib/build-lib.sh >/dev/null 2>&1 || echo "Could not build ochentalib.dll: the .zip has no lib folder" >&2
 fi
-if [ ! -f build/lib/libochenta.so ]; then
-  src/lib/build-lib.sh linux >/dev/null 2>&1 || echo "Could not build libochenta.so: no lib folder in the .deb and .rpm" >&2
+if [ $LINUX = 1 ] && [ ! -f build/lib/libochenta.so ]; then
+  sh src/lib/build-lib.sh linux >/dev/null 2>&1 || echo "Could not build libochenta.so: no lib folder in the .deb and .rpm" >&2
 fi
 
 # The C# host demo, built (Windows only) for the .zip
 DEMO=tests/csharp/OchentaHostDemo
-if [ -f build/lib/ochentalib.dll ] && command -v cmd.exe >/dev/null; then
-  (cd "$DEMO" && cmd.exe /c build.bat >/dev/null 2>&1) || echo "Could not build the C# demo: the .zip has its sources only" >&2
+if [ $WINDOWS = 1 ] && [ -f build/lib/ochentalib.dll ] && command -v cmd.exe >/dev/null; then
+  # (MSYS2_ARG_CONV_EXCL: Git Bash on Windows must not turn options such as /c into paths)
+  (cd "$DEMO" && MSYS2_ARG_CONV_EXCL='*' cmd.exe /c build.bat >/dev/null 2>&1) || echo "Could not build the C# demo: the .zip has its sources only" >&2
 fi
 
-# Windows: a .zip of ochenta.exe and its folders
-if [ -f ochenta.exe ]; then
+# Windows: a .zip of ochenta.exe and its folders, and an installer of the same files
+if [ $WINDOWS = 0 ]; then
+  :
+elif [ -f ochenta.exe ]; then
   ZIP="ochenta-$VERSION-windows"
   rm -f "$OUT/$ZIP.zip"
-  NOT_PACKAGED="$NOT_PACKAGED" python3 - "$OUT/$ZIP.zip" "$ZIP" ochenta.exe roms esxdos zxuno README.md LICENSE <<'EOF'
+  NOT_PACKAGED="$NOT_PACKAGED" "$PYTHON" - "$OUT/$ZIP.zip" "$ZIP" ochenta.exe roms esxdos zxuno README.md LICENSE <<'EOF'
 import os, sys, zipfile
 out, top, names = sys.argv[1], sys.argv[2], sys.argv[3:]
 skip = {os.path.join('roms', f) for f in os.environ['NOT_PACKAGED'].split()}
@@ -102,11 +118,32 @@ with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
     z.writestr(top + '/specnext/', '')
 EOF
   echo "Built build/packages/$ZIP.zip"
+
+  if [ -z "$ISCC" ]; then
+    for F in "$(command -v ISCC.exe 2>/dev/null)" "/mnt/c/Program Files (x86)/Inno Setup 6/ISCC.exe" \
+             "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" \
+             /mnt/c/Users/*/AppData/Local/Programs/"Inno Setup 6/ISCC.exe"; do
+      if [ -n "$F" ] && [ -f "$F" ]; then ISCC="$F"; break; fi
+    done
+  fi
+  if [ -n "$ISCC" ]; then
+    if command -v wslpath >/dev/null; then W() { wslpath -w "$1"; }; else W() { cygpath -w "$1"; }; fi
+    rm -rf "$OUT/setup-files"
+    "$PYTHON" -m zipfile -e "$OUT/$ZIP.zip" "$OUT/setup-files"
+    MSYS2_ARG_CONV_EXCL='*' "$ISCC" /Qp "/DVersion=$VERSION" "/DFiles=$(W "$OUT/setup-files/$ZIP")" "/O$(W "$OUT")" \
+      "$(W "$ROOT/installer/ochenta.iss")" > "$OUT/setup.log" 2>&1 || { cat "$OUT/setup.log" >&2; echo "Inno Setup failed: no installer" >&2; exit 1; }
+    rm -rf "$OUT/setup-files" "$OUT/setup.log"
+    echo "Built build/packages/$ZIP-setup.exe"
+  else
+    echo "Inno Setup 6 not found (https://jrsoftware.org/isdl.php, or ISCC=path): no installer" >&2
+  fi
 else
   echo "ochenta.exe not found (build it with lazbuild src/ochenta.lpi): no .zip" >&2
 fi
 
-[ -x build/linux/ochenta ] || { echo "build/linux/ochenta not found: run build.sh first (no .deb, no .rpm)" >&2; exit 1; }
+[ $LINUX = 1 ] || exit 0
+
+[ -x build/linux/ochenta ] || { echo "build/linux/ochenta not found: run build.sh first (no Linux packages)" >&2; exit 1; }
 
 # The files, staged on a Linux file system (the permissions must be real)
 WORK=$(mktemp -d)
@@ -167,6 +204,14 @@ chmod 755 "$LIB/ochenta" "$STAGE/usr/bin/ochenta"
 [ ! -f "$LIB/lib/libochenta.so" ] || chmod 755 "$LIB/lib/libochenta.so"
 SIZE=$(du -sk "$STAGE" | cut -f1)
 
+# .zip: the same folder, to unpack anywhere (Python's zipfile keeps the permissions)
+ZIP="ochenta-$VERSION-linux"
+rm -f "$OUT/$ZIP.zip"
+mv "$LIB" "$WORK/$ZIP"
+(cd "$WORK" && "$PYTHON" -m zipfile -c "$OUT/$ZIP.zip" "$ZIP")
+mv "$WORK/$ZIP" "$LIB"
+echo "Built build/packages/$ZIP.zip"
+
 # .deb
 if command -v dpkg-deb >/dev/null; then
   mkdir -p "$STAGE/DEBIAN"
@@ -180,11 +225,11 @@ Installed-Size: $SIZE
 Depends: libc6, libgtk2.0-0
 Recommends: libsdl2-2.0-0
 Maintainer: $MAINTAINER
-Homepage: https://github.com/Utodev/emu80
+Homepage: https://github.com/Utodev/ochenta
 Description: $SUMMARY
- ochenta emulates 8 bit machines with a Z80: the ZX Spectrum 16K, 48K, 128K,
+ ochenta emulates 8 bit machines: the ZX Spectrum 16K, 48K, 128K,
  +2, +2B and +3, the ZX-Uno, the ZX Spectrum Next, the Amstrad CPC 464, 664
- and 6128, the SAM Coupe and the MSX2, with exact timing. It loads tapes,
+ and 6128, the SAM Coupe, the MSX2 and the Commodore 64, with exact timing. It loads tapes,
  snapshots, disks and cartridges, and has tape, disk and SD card browsers, a
  Z80 debugger and an adventure debugger for DAAD, PAW and The Quill games.
  Sound needs SDL2.
@@ -206,7 +251,7 @@ Version: $VERSION
 Release: 1
 Summary: $SUMMARY
 License: GPLv3
-URL: https://github.com/Utodev/emu80
+URL: https://github.com/Utodev/ochenta
 BuildArch: x86_64
 AutoReqProv: no
 Requires: gtk2
@@ -216,9 +261,9 @@ Recommends: SDL2
 %global _build_id_links none
 
 %description
-ochenta emulates 8 bit machines with a Z80: the ZX Spectrum 16K, 48K, 128K,
+ochenta emulates 8 bit machines: the ZX Spectrum 16K, 48K, 128K,
 +2, +2B and +3, the ZX-Uno, the ZX Spectrum Next, the Amstrad CPC 464, 664
-and 6128, the SAM Coupe and the MSX2, with exact timing. It loads tapes,
+and 6128, the SAM Coupe, the MSX2 and the Commodore 64, with exact timing. It loads tapes,
 snapshots, disks and cartridges, and has tape, disk and SD card browsers, a
 Z80 debugger and an adventure debugger for DAAD, PAW and The Quill games.
 Sound needs SDL2.
