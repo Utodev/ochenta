@@ -86,7 +86,8 @@ jobs:
 
   macos:
     needs: version
-    runs-on: macos-15
+    # Intel: the Apple Silicon ones (macos-15) may have no machine free; either builds for both CPUs
+    runs-on: macos-15-intel
     env:
       OCHENTA_RELEASE: ${{ needs.version.outputs.version }}
     steps:
@@ -107,7 +108,7 @@ jobs:
           sudo installer -target / -pkg "$(find fpc -name 'fpc-*-intelarm64-macosx.pkg' | head -1)"
           hdiutil attach sdl2.dmg -nobrowse -readonly -mountpoint "$PWD/sdl"
           cp -L sdl/SDL2.framework/Versions/A/SDL2 libSDL2-2.0.0.dylib
-          # lazbuild, compiled here (the ready-made Lazarus is for Intel only)
+          # lazbuild, compiled here (so it works on both kinds of Mac)
           tar xzf lazarus.tar.gz
           make -C lazarus lazbuild
           printf '#!/bin/sh\nexec "%s/lazarus/lazbuild" --lazarusdir="%s/lazarus" "$@"\n' "$PWD" "$PWD" > lazbuild
